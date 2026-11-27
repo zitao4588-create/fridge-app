@@ -1,12 +1,13 @@
 .features-page {
-  padding: 28rpx 28rpx calc(48rpx + env(safe-area-inset-bottom));
+  padding: 24rpx 28rpx calc(56rpx + env(safe-area-inset-bottom));
 }
 
 .features-hero,
 .feature-card,
 .features-footer {
-  border-radius: 30rpx;
+  border-radius: var(--r-xl);
   background: var(--grad-card);
+  border: 1rpx solid var(--border-hairline);
   box-shadow: var(--shadow-1), var(--hi-inset);
 }
 
@@ -17,17 +18,17 @@
 
 .features-title {
   display: block;
-  font-size: 34rpx;
+  font-size: var(--fs-h1);
   font-weight: 800;
-  color: var(--text-main, #253730);
+  color: var(--text-main);
 }
 
 .features-desc {
   display: block;
   margin-top: 12rpx;
-  font-size: 24rpx;
-  line-height: 1.7;
-  color: var(--text-sub, #5c6a62);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  color: var(--text-sub);
 }
 
 .feature-card {
@@ -37,34 +38,39 @@
 
 .feature-name {
   display: block;
-  font-size: 30rpx;
+  font-size: var(--fs-title);
   font-weight: 800;
-  color: var(--brand-mint-deep, #087a49);
+  color: var(--brand-mint-deep);
 }
 
 .feature-label {
   display: block;
-  margin-top: 16rpx;
-  font-size: 22rpx;
-  font-weight: 800;
-  color: var(--text-main, #253730);
+  margin-top: 18rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid var(--border-hairline);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-main);
 }
 
 .feature-text {
   display: block;
   margin-top: 6rpx;
-  font-size: 24rpx;
-  line-height: 1.7;
-  color: var(--text-sub, #5c6a62);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  color: var(--text-sub);
 }
 
 .features-footer {
-  min-height: 72rpx;
-  margin-top: 22rpx;
-  line-height: 72rpx;
-  text-align: center;
-  font-size: 26rpx;
+  min-height: 82rpx;
+  margin-top: 24rpx;
+  border-radius: var(--r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-body);
   font-weight: 800;
-  color: #ffffff;
-  background: var(--brand-mint-deep, #087a49);
+  color: var(--btn-primary-text);
+  background: var(--btn-primary-bg);
+  box-shadow: var(--shadow-mint);
 }

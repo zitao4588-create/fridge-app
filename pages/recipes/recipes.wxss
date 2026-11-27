@@ -1,97 +1,66 @@
 .recipes-page {
-  padding: 24rpx 28rpx calc(148rpx + env(safe-area-inset-bottom));
+  padding: 22rpx 28rpx calc(148rpx + env(safe-area-inset-bottom));
 }
 
 .coming-card {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 40rpx 32rpx 32rpx;
-  border-radius: 36rpx;
+  padding: 38rpx 30rpx 28rpx;
+  border-radius: var(--r-xl);
   background: var(--grad-hero);
+  border: 1rpx solid var(--border-hairline);
   box-shadow: var(--shadow-1), var(--hi-inset);
-  overflow: hidden;
-}
-
-.coming-spark {
-  position: absolute;
-  width: 46rpx;
-  height: 46rpx;
-  opacity: 0.9;
-}
-
-.coming-spark.spark-a {
-  top: 28rpx;
-  right: 34rpx;
-}
-
-.coming-spark.spark-b {
-  top: 96rpx;
-  left: 40rpx;
-  width: 32rpx;
-  height: 32rpx;
-  opacity: 0.7;
-}
-
-.coming-leaf {
-  position: absolute;
-  right: -10rpx;
-  bottom: -10rpx;
-  width: 96rpx;
-  height: 96rpx;
-  opacity: 0.5;
 }
 
 .coming-mascot {
-  width: 140rpx;
-  height: 140rpx;
-  filter: drop-shadow(0 8rpx 14rpx rgba(40, 120, 80, 0.18));
-}
-
-.coming-badge {
-  margin-top: 12rpx;
-  padding: 8rpx 26rpx;
-  border-radius: 999rpx;
-  font-size: 22rpx;
-  font-weight: 800;
-  letter-spacing: 2rpx;
-  color: #ffffff;
-  background: var(--grad-honey);
-  box-shadow: var(--shadow-honey), var(--hi-inset);
+  width: 132rpx;
+  height: 132rpx;
+  filter: drop-shadow(0 8rpx 14rpx rgba(40, 120, 80, 0.16));
 }
 
 .coming-title {
   margin-top: 16rpx;
-  font-size: 36rpx;
+  font-size: var(--fs-h1);
   font-weight: 800;
-  color: var(--text-main, #253730);
+  color: var(--text-main);
+}
+
+.coming-status {
+  margin-top: 6rpx;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--honey-deep);
 }
 
 .coming-desc {
-  margin-top: 10rpx;
-  font-size: 25rpx;
-  line-height: 1.65;
+  margin-top: 12rpx;
+  font-size: var(--fs-body);
+  line-height: 1.62;
   text-align: center;
-  color: var(--text-sub, #5c6a62);
+  color: var(--text-sub);
 }
 
+/* 去卡片套娃：用细分割线组织未来方向列表 */
 .coming-list {
   width: 100%;
-  margin-top: 22rpx;
-  padding: 10rpx 8rpx;
-  border-radius: 24rpx;
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: var(--shadow-1);
+  margin-top: 24rpx;
+  border-top: 1rpx solid var(--border-hairline);
 }
 
 .coming-item {
   display: flex;
   align-items: center;
-  gap: 14rpx;
-  padding: 14rpx 16rpx;
-  font-size: 25rpx;
-  color: var(--text-main, #253730);
+  gap: 16rpx;
+  padding: 18rpx 4rpx;
+  border-bottom: 1rpx solid var(--border-hairline);
+  font-size: var(--fs-body);
+  color: var(--text-main);
+}
+
+.coming-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 4rpx;
 }
 
 .coming-ic {
@@ -99,60 +68,73 @@
   height: 48rpx;
   line-height: 48rpx;
   text-align: center;
-  font-size: 26rpx;
-  border-radius: 14rpx;
-  background: var(--brand-mint-soft, #eaf8ee);
+  font-size: var(--fs-body);
+  border-radius: var(--r-sm);
+  background: var(--brand-mint-soft);
+  flex-shrink: 0;
 }
 
+.coming-item-text {
+  min-width: 0;
+  flex: 1;
+}
+
+/* 隐私与数据：去按钮墙，改为苹果设置风格分组行 */
 .settings-card {
-  margin-top: 22rpx;
-  padding: 24rpx;
-  border-radius: 28rpx;
+  margin-top: 20rpx;
+  padding: 26rpx 24rpx 12rpx;
+  border-radius: var(--r-xl);
   background: var(--grad-card);
+  border: 1rpx solid var(--border-hairline);
   box-shadow: var(--shadow-1), var(--hi-inset);
 }
 
 .settings-title {
   display: block;
-  font-size: 29rpx;
+  font-size: var(--fs-title);
   font-weight: 800;
-  color: var(--text-main, #253730);
+  color: var(--text-main);
 }
 
 .settings-text {
   display: block;
   margin-top: 10rpx;
-  font-size: 24rpx;
+  font-size: var(--fs-sm);
   line-height: 1.65;
-  color: var(--text-sub, #5c6a62);
+  color: var(--text-sub);
 }
 
-.settings-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12rpx;
+.settings-list {
   margin-top: 18rpx;
+  border-top: 1rpx solid var(--border-hairline);
 }
 
-.settings-link {
+.settings-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-height: 68rpx;
-  padding: 0 14rpx;
-  border-radius: 18rpx;
-  text-align: center;
-  font-size: 24rpx;
-  font-weight: 700;
-  color: var(--brand-mint-deep, #087a49);
-  background: rgba(255, 255, 255, 0.8);
-  border: 2rpx solid rgba(8, 122, 73, 0.18);
+  justify-content: space-between;
+  min-height: 86rpx;
+  padding: 0 8rpx;
+  border-bottom: 1rpx solid var(--border-hairline);
+  border-radius: var(--r-sm);
 }
 
-.settings-link.primary {
-  grid-column: span 2;
-  font-size: 26rpx;
-  color: #ffffff;
-  background: var(--brand-mint-deep, #087a49);
-  border-color: transparent;
+.settings-row:last-child {
+  border-bottom: 0;
+}
+
+.settings-row-label {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.settings-row-label.primary-ink {
+  font-weight: 700;
+  color: var(--brand-mint-deep);
+}
+
+.settings-row-arrow {
+  font-size: var(--fs-h1);
+  color: var(--text-light);
 }

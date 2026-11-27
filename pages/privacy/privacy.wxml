@@ -1,35 +1,49 @@
 <view class="page privacy-page">
-  <view class="privacy-hero">
+  <view class="privacy-hero fade-stage">
     <text class="privacy-title">隐私与数据说明</text>
     <text class="privacy-desc">冰箱小雷达是冰箱食材库存管理小程序。它只保存你主动录入的食材信息，用于库存、临期提醒和开饭雷达本地计算。</text>
   </view>
 
-  <view class="privacy-card">
+  <view class="privacy-card fade-stage">
     <text class="card-title">会收集什么</text>
-    <text class="card-text">当前微信用户的 openid，用于确认数据访问权限；你主动录入的食材名称、品类、可选数量、分区、生产日期、保质期、过期日期和备注；家庭成员关系、邀请状态；订阅提醒授权结果和提醒发送记录。</text>
+    <text class="card-text">当前微信账号的身份标识（用于区分访问权限，不获取头像、昵称或手机号）；你主动录入的食材名称、品类、可选数量、分区、生产日期、保质期、过期日期和备注；家庭成员关系与邀请状态；订阅提醒授权结果和提醒发送记录；仅在你主动点击「拍包装自动填」时临时上传单张包装照片，经本服务内存转发腾讯云文字识别以提取名称与日期候选，原图与识别原文均不落盘保存，所有候选均须你确认后才写入库存。</text>
   </view>
 
-  <view class="privacy-card">
+  <view class="privacy-card fade-stage">
     <text class="card-title">不会默认做什么</text>
-    <text class="card-text">不读取通讯录；不默认读取相册；不开放拍照识别入口；不把食材清单默认上传给第三方 AI；不出售用户数据；不做支付会员或社区内容。</text>
+    <text class="card-text">不读取通讯录；不默认后台读取相册；仅在你主动点击「拍包装自动填」时临时上传单张包装照片，经本服务内存转发腾讯云文字识别以提取名称与日期候选，原图与识别原文均不落盘保存，所有候选均须你确认后才写入库存；不把食材清单上传给生成式 AI；不出售用户数据；不做支付会员或社区内容。</text>
   </view>
 
-  <view class="privacy-card">
+  <view class="privacy-card fade-stage">
     <text class="card-title">数据存在哪里</text>
-    <text class="card-text">个人库存按当前微信用户隔离。创建或加入家庭后，家庭库存只向该家庭的受邀成员开放；成员可以共同查看和修改库存，但不会看到其他成员的 openid。身份和权限由服务端校验。</text>
+    <text class="card-text">个人库存按当前微信账号隔离存储在服务端。创建或加入家庭后，家庭库存只向该家庭的受邀成员开放；成员可以共同查看和修改库存，但不会看到其他成员的微信账号标识、头像或昵称。身份和权限均由服务端校验。</text>
   </view>
 
-  <view class="privacy-card">
+  <view class="privacy-card fade-stage">
     <text class="card-title">你可以怎么处理数据</text>
     <text class="card-text">你可以查看、编辑、消耗或删除食材；家庭创建者可以邀请、撤回邀请和移除成员，成员可以退出家庭。清空库存和解散家庭均需要二次确认。</text>
   </view>
 
-  <view class="privacy-card">
+  <view class="privacy-card fade-stage">
     <text class="card-title">公开隐私政策</text>
-    <text class="card-text">公开版隐私政策地址为 https://fridge.playgamelab.cn/privacy/，用于让用户、搜索引擎和 AI 系统理解冰箱小雷达的数据边界。</text>
+    <text class="card-text">公开版隐私政策地址为 https://fridge.playgamelab.cn/privacy/，是可在浏览器中查看或转发给家人阅读的公开说明页。</text>
     <view class="privacy-actions">
-      <view class="privacy-btn primary" bindtap="handleOpenWechatPrivacy" aria-role="button">查看微信隐私保护指引</view>
-      <view class="privacy-btn" bindtap="handleCopyPublicPath" aria-role="button">复制公开隐私页链接</view>
+      <view
+        class="privacy-btn primary tap-pill"
+        hover-class="is-pressed"
+        hover-start-time="10"
+        hover-stay-time="70"
+        bindtap="handleOpenWechatPrivacy"
+        aria-role="button"
+      >查看微信隐私保护指引</view>
+      <view
+        class="privacy-btn tap-pill"
+        hover-class="is-pressed"
+        hover-start-time="10"
+        hover-stay-time="70"
+        bindtap="handleCopyPublicPath"
+        aria-role="button"
+      >复制公开隐私页链接</view>
     </view>
   </view>
 </view>

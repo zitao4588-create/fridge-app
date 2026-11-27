@@ -1,13 +1,14 @@
 .about-page {
-  padding: 28rpx 28rpx calc(48rpx + env(safe-area-inset-bottom));
+  padding: 24rpx 28rpx calc(56rpx + env(safe-area-inset-bottom));
 }
 
 .about-hero,
 .info-card,
 .feedback-card,
 .action-list {
-  border-radius: 30rpx;
+  border-radius: var(--r-xl);
   background: var(--grad-card);
+  border: 1rpx solid var(--border-hairline);
   box-shadow: var(--shadow-1), var(--hi-inset);
 }
 
@@ -17,55 +18,56 @@
   align-items: center;
   padding: 40rpx 30rpx 32rpx;
   text-align: center;
+  background: var(--grad-hero);
 }
 
 .about-mascot {
-  width: 140rpx;
-  height: 140rpx;
-  filter: drop-shadow(0 8rpx 14rpx rgba(40, 120, 80, 0.18));
+  width: 136rpx;
+  height: 136rpx;
+  filter: drop-shadow(0 8rpx 14rpx rgba(40, 120, 80, 0.16));
 }
 
 .about-title {
-  margin-top: 18rpx;
-  font-size: 38rpx;
+  margin-top: 16rpx;
+  font-size: var(--fs-h1);
   font-weight: 800;
-  color: var(--text-main, #253730);
+  color: var(--text-main);
 }
 
 .about-subtitle {
   margin-top: 8rpx;
-  font-size: 27rpx;
-  font-weight: 800;
-  color: var(--brand-mint-deep, #087a49);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  color: var(--brand-mint-deep);
 }
 
 .about-desc {
-  margin-top: 16rpx;
-  font-size: 25rpx;
-  line-height: 1.68;
-  color: var(--text-sub, #5c6a62);
+  margin-top: 14rpx;
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  color: var(--text-sub);
 }
 
 .info-card,
 .feedback-card {
-  margin-top: 22rpx;
+  margin-top: 20rpx;
   padding: 26rpx 24rpx;
 }
 
 .card-title {
   display: block;
-  font-size: 30rpx;
+  font-size: var(--fs-title);
   font-weight: 800;
-  color: var(--text-main, #253730);
+  color: var(--text-main);
 }
 
 .card-text,
 .fact-item {
   display: block;
   margin-top: 12rpx;
-  font-size: 24rpx;
-  line-height: 1.68;
-  color: var(--text-sub, #5c6a62);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  color: var(--text-sub);
 }
 
 .fact-list {
@@ -76,52 +78,68 @@
 .feedback-privacy {
   display: block;
   margin-top: 12rpx;
-  font-size: 24rpx;
-  line-height: 1.68;
-  color: var(--text-sub, #5c6a62);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  color: var(--text-sub);
 }
 
 .feedback-privacy {
   padding: 16rpx 18rpx;
-  border-radius: 18rpx;
-  color: var(--coral-deep, #b3392f);
-  background: var(--coral-bg, #ffece6);
+  border-radius: var(--r-md);
+  font-size: var(--fs-sm);
+  color: var(--coral-deep);
+  background: var(--coral-bg);
 }
 
 .feedback-button {
   width: 100% !important;
-  min-height: 76rpx;
+  min-height: 82rpx;
   margin-top: 20rpx;
   padding: 0 24rpx;
   border: 0;
-  border-radius: 18rpx;
-  line-height: 76rpx;
-  font-size: 26rpx;
+  border-radius: var(--r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+  font-size: var(--fs-body);
   font-weight: 800;
-  color: #ffffff;
-  background: var(--brand-mint-deep, #087a49);
+  color: var(--btn-primary-text);
+  background: var(--btn-primary-bg);
+  box-shadow: var(--shadow-mint);
 }
 
 .feedback-button::after {
   border: 0;
 }
 
+/* 去按钮墙与卡片套娃：分组细分割行 */
 .action-list {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12rpx;
-  margin-top: 22rpx;
-  padding: 18rpx;
+  margin-top: 20rpx;
+  padding: 8rpx 20rpx;
 }
 
-.action-item {
-  min-height: 68rpx;
-  border-radius: 18rpx;
-  line-height: 68rpx;
-  text-align: center;
-  font-size: 25rpx;
-  font-weight: 800;
-  color: var(--brand-mint-deep, #087a49);
-  background: rgba(255, 255, 255, 0.85);
-  border: 2rpx solid rgba(8, 122, 73, 0.18);
+.action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 88rpx;
+  padding: 0 8rpx;
+  border-bottom: 1rpx solid var(--border-hairline);
+  border-radius: var(--r-sm);
+}
+
+.action-row:last-child {
+  border-bottom: 0;
+}
+
+.action-row-label {
+  font-size: var(--fs-body);
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.action-row-arrow {
+  font-size: var(--fs-h1);
+  color: var(--text-light);
 }

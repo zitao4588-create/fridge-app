@@ -1,37 +1,73 @@
 <view class="page about-page">
-  <view class="about-hero">
+  <view class="about-hero fade-stage">
     <image class="about-mascot" src="/images/mascot/fridge-happy.png" mode="aspectFit" aria-hidden="true" />
     <text class="about-title">冰箱小雷达</text>
     <text class="about-subtitle">微信里的冰箱食材库存管理小程序</text>
-    <text class="about-desc">它帮助家庭记录食材、按冷藏/冷冻/门架/果蔬抽屉/变温/常温 6 分区整理库存，并让受邀家庭成员共同维护私有冰箱。</text>
+    <text class="about-desc">帮你在微信里按 6 个分区管理食材库存，提前看临期、拍包装辅助填，也能邀请家人共同维护。</text>
   </view>
 
-  <view class="info-card">
+  <view class="info-card fade-stage">
     <text class="card-title">核心定位</text>
     <view class="fact-list">
       <text class="fact-item">轻量：在微信里使用，不需要单独下载 App。</text>
       <text class="fact-item">清楚：按 6 个存放分区管理食材。</text>
       <text class="fact-item">实用：记录保质期，提前看到临期和过期食材。</text>
       <text class="fact-item">协作：受邀家庭成员共同编辑，不公开家庭内容。</text>
-      <text class="fact-item">隐私优先：开饭雷达使用本地规则计算，不默认上传第三方 AI。</text>
+      <text class="fact-item">隐私优先：开饭雷达使用本地规则计算，不把库存清单上传第三方大模型。</text>
     </view>
   </view>
 
-  <view class="info-card">
-    <text class="card-title">当前阶段不做</text>
-    <text class="card-text">v2.3 提供手动录入、临期查看和私有家庭共享，重点完善库存权限、加载恢复与问题反馈。拍照识别、AI 菜谱、条形码扫描、支付会员、登录页和社区功能尚未开放。</text>
+  <view class="info-card fade-stage">
+    <text class="card-title">当前能力与边界</text>
+    <text class="card-text">当前支持手动录入、单件包装日期与名称辅助识别（单张包装照经本服务内存转发腾讯云文字识别，原图与识别原文均不落盘，须你确认后才写入库存）、临期查看与私有家庭共享；条形码扫描、AI 菜谱、支付会员、登录页和公开社区尚未开放。</text>
   </view>
 
-  <view class="feedback-card">
+  <view class="feedback-card fade-stage">
     <text class="card-title">问题反馈</text>
     <text class="feedback-text">如果库存、家庭共享或提醒使用中遇到问题，可以通过微信原生反馈入口告诉我们。个人开发者预计在 3 个工作日内查看，但不保证实时回复。</text>
     <text class="feedback-privacy">请不要提交手机号、身份证、家庭库存截图、邀请口令或其他敏感信息；说明所在页面、操作步骤和看到的提示即可。</text>
-    <button class="feedback-button" open-type="feedback">提交问题反馈</button>
+    <button
+      class="feedback-button tap-pill"
+      hover-class="is-pressed"
+      hover-start-time="10"
+      hover-stay-time="70"
+      open-type="feedback"
+    >提交问题反馈</button>
   </view>
 
-  <view class="action-list">
-    <view class="action-item" bindtap="handleOpenFeatures" aria-role="button">查看功能说明</view>
-    <view class="action-item" bindtap="handleOpenPrivacy" aria-role="button">查看隐私说明</view>
-    <view class="action-item" bindtap="handleOpenDataManagement" aria-role="button">库存数据管理</view>
+  <view class="action-list fade-stage">
+    <view
+      class="action-row tap-row"
+      hover-class="is-pressed-row"
+      hover-start-time="10"
+      hover-stay-time="70"
+      bindtap="handleOpenFeatures"
+      aria-role="button"
+    >
+      <text class="action-row-label">查看功能说明</text>
+      <text class="action-row-arrow" aria-hidden="true">›</text>
+    </view>
+    <view
+      class="action-row tap-row"
+      hover-class="is-pressed-row"
+      hover-start-time="10"
+      hover-stay-time="70"
+      bindtap="handleOpenPrivacy"
+      aria-role="button"
+    >
+      <text class="action-row-label">查看隐私说明</text>
+      <text class="action-row-arrow" aria-hidden="true">›</text>
+    </view>
+    <view
+      class="action-row tap-row"
+      hover-class="is-pressed-row"
+      hover-start-time="10"
+      hover-stay-time="70"
+      bindtap="handleOpenDataManagement"
+      aria-role="button"
+    >
+      <text class="action-row-label">库存数据管理</text>
+      <text class="action-row-arrow" aria-hidden="true">›</text>
+    </view>
   </view>
 </view>

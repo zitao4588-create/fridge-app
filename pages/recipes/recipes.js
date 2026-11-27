@@ -1,7 +1,7 @@
 Page({
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 2 })
+      this.getTabBar().setData({ selected: 2, hidden: false })
     }
   },
 
@@ -29,6 +29,10 @@ Page({
     wx.navigateTo({ url: '/pages/features/features' })
   },
 
+  handleOpenDataManagement() {
+    wx.navigateTo({ url: '/pages/data-management/data-management' })
+  },
+
   handleOpenAbout() {
     wx.navigateTo({ url: '/pages/about/about' })
   },
@@ -36,10 +40,10 @@ Page({
   handleOpenPrivacy() {
     if (wx.openPrivacyContract) {
       wx.openPrivacyContract({
-        fail: () => wx.showToast({ title: '请在小程序后台配置隐私协议', icon: 'none' }),
+        fail: () => wx.showToast({ title: '当前暂时无法打开微信官方指引，可直接阅读本页说明', icon: 'none' }),
       })
       return
     }
-    wx.showToast({ title: '当前微信版本不支持查看', icon: 'none' })
+    wx.showToast({ title: '当前微信版本不支持查看，可直接阅读本页说明', icon: 'none' })
   },
 })

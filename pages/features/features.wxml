@@ -1,10 +1,10 @@
 <view class="page features-page">
-  <view class="features-hero">
+  <view class="features-hero fade-stage">
     <text class="features-title">功能说明</text>
-    <text class="features-desc">冰箱小雷达围绕家庭库存闭环做小步功能：6 分区、可选数量、餐盘消耗、临期提醒和私有家庭共享。</text>
+    <text class="features-desc">冰箱小雷达围绕家庭库存闭环做小步功能：6 分区、拍包装辅助填、可选数量、餐盘消耗、临期提醒和私有家庭共享。</text>
   </view>
 
-  <view class="feature-card">
+  <view class="feature-card fade-stage">
     <text class="feature-name">6 分区管理</text>
     <text class="feature-label">是什么</text>
     <text class="feature-text">按冷藏、冷冻、门架、果蔬抽屉、变温和常温储物记录食材。</text>
@@ -14,7 +14,17 @@
     <text class="feature-text">不会自动读取冰箱硬件，也不会连接智能冰箱。</text>
   </view>
 
-  <view class="feature-card">
+  <view class="feature-card fade-stage">
+    <text class="feature-name">拍包装自动填</text>
+    <text class="feature-label">是什么</text>
+    <text class="feature-text">添加单件食品时，拍摄或选择单张包装照片，经本服务内存转发腾讯云文字识别提取品名、生产日期、保质期和过期日期候选。</text>
+    <text class="feature-label">怎么用</text>
+    <text class="feature-text">在「添加食品」页顶部点「拍包装自动填」，识别结果会自动填入空栏或给出日期候选，核对无误后再点保存。</text>
+    <text class="feature-label">不会做什么</text>
+    <text class="feature-text">原图与识别原文均不落盘保存，所有候选均须你确认后才写入库存，不会跳过确认直接写库，也不覆盖你已手填的字段；不做条形码扫描或生成式 AI。</text>
+  </view>
+
+  <view class="feature-card fade-stage">
     <text class="feature-name">可选数量与餐盘消耗</text>
     <text class="feature-label">是什么</text>
     <text class="feature-text">数量由你决定是否记录；记录时只显示纯数字。长按食材拖到餐盘即可用掉。</text>
@@ -24,7 +34,7 @@
     <text class="feature-text">不会把默认数量当成真实用量，也不会用垃圾桶表达正常消耗。</text>
   </view>
 
-  <view class="feature-card">
+  <view class="feature-card fade-stage">
     <text class="feature-name">私有家庭共享</text>
     <text class="feature-label">是什么</text>
     <text class="feature-text">创建者通过微信邀请家庭成员，共同查看和修改同一个家庭库存。</text>
@@ -34,7 +44,7 @@
     <text class="feature-text">不会公开家庭内容，不提供动态、评论、聊天、陌生人发现或社区。</text>
   </view>
 
-  <view class="feature-card">
+  <view class="feature-card fade-stage">
     <text class="feature-name">临期提醒</text>
     <text class="feature-label">是什么</text>
     <text class="feature-text">根据你录入的过期日期，在首页和日历页展示快过期、已过期食材，并可通过订阅消息做每日汇总提醒。家庭提醒只发给主动允许订阅且仍在家庭中的成员，每人每天最多一条。</text>
@@ -44,7 +54,7 @@
     <text class="feature-text">不会强制授权订阅消息；拒绝授权也不影响保存食材。</text>
   </view>
 
-  <view class="feature-card">
+  <view class="feature-card fade-stage">
     <text class="feature-name">开饭雷达</text>
     <text class="feature-label">是什么</text>
     <text class="feature-text">基于库存数量、品类多样性、临期和过期风险，用本地规则估算今晚能不能就地取材。</text>
@@ -54,17 +64,22 @@
     <text class="feature-text">不会把完整食材清单发送给第三方大模型生成饮食建议。</text>
   </view>
 
-  <view class="feature-card">
+  <view class="feature-card fade-stage">
     <text class="feature-name">隐私优先</text>
     <text class="feature-label">是什么</text>
     <text class="feature-text">个人库存按当前微信账号隔离；加入家庭后，仅受邀成员可以共同访问家庭库存。</text>
     <text class="feature-label">怎么用</text>
-    <text class="feature-text">你可以随时编辑、删除单条食材，也可以在「菜谱 → 关于冰箱小雷达 → 数据管理」清空当前库存。</text>
+    <text class="feature-text">你可以随时编辑、删除单条食材，也可以在「菜谱页」或「关于页」直达「库存数据管理」清空当前库存。</text>
     <text class="feature-label">不会做什么</text>
-    <text class="feature-text">当前提供手动录入，拍照识别关闭。未开放登录页、支付会员、UGC 社区或 AI 菜谱。</text>
+    <text class="feature-text">不默认读取通讯录或相册，不把库存清单上传第三方大模型，不出售数据；未开放登录页、支付会员、公开社区或生成式 AI 菜谱。</text>
   </view>
 
-
-
-  <view class="features-footer" bindtap="handleOpenPrivacy" aria-role="button">查看隐私与数据说明</view>
+  <view
+    class="features-footer tap-pill"
+    hover-class="is-pressed"
+    hover-start-time="10"
+    hover-stay-time="70"
+    bindtap="handleOpenPrivacy"
+    aria-role="button"
+  >查看隐私与数据说明</view>
 </view>

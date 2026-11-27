@@ -1,5 +1,17 @@
 <view class="page calendar-page">
-  <view wx:if="{{inventoryView.showCard}}" class="inventory-state-card {{inventoryView.tone}}">
+  <view
+    wx:if="{{inventoryHasSnapshot && loading && inventoryView.key === 'refreshing'}}"
+    class="refresh-hint"
+    aria-live="polite"
+  >
+    <text class="refresh-hint-dot" aria-hidden="true"></text>
+    <text class="refresh-hint-text">同步中…</text>
+  </view>
+
+  <view
+    wx:if="{{inventoryView.showCard && inventoryView.key !== 'empty' && inventoryView.key !== 'refreshing'}}"
+    class="inventory-state-card {{inventoryView.tone}}"
+  >
     <view class="inventory-state-copy">
       <text class="inventory-state-title">{{inventoryView.title}}</text>
       <text class="inventory-state-detail">{{inventoryView.detail}}</text>
@@ -7,6 +19,9 @@
     <view
       wx:if="{{inventoryView.canRetry}}"
       class="inventory-state-action"
+      hover-class="is-pressed"
+      hover-start-time="10"
+      hover-stay-time="70"
       bindtap="handleInventoryRetry"
       aria-role="button"
     >
@@ -14,151 +29,344 @@
     </view>
   </view>
 
+  <view wx:if="{{loading && !inventoryHasSnapshot}}" class="skeleton-wrap" aria-hidden="true">
+    <view class="skeleton-block sk-cal"></view>
+    <view class="skeleton-block sk-stats"></view>
+    <view class="skeleton-block sk-radar"></view>
+  </view>
+
   <block wx:if="{{inventoryHasSnapshot}}">
-  <view class="cal-card">
-    <view class="month-row">
-      <view class="month-nav" bindtap="handlePrevMonth" aria-role="button" aria-label="上个月">‹</view>
-      <view class="month-center">
-        <text class="month-title">{{monthTitle}}</text>
-        <text class="today-btn" bindtap="handleToday" aria-role="button">回到今天</text>
+    <view class="cal-card fade-stage">
+      <view class="month-row">
+        <view
+          class="month-nav tap-pill"
+          hover-class="is-pressed"
+          hover-start-time="10"
+          hover-stay-time="70"
+          bindtap="handlePrevMonth"
+          aria-role="button"
+          aria-label="上个月"
+        >‹</view>
+        <view class="month-center">
+          <text class="month-title tabular">{{monthTitle}}</text>
+          <text
+            wx:if="{{showBackToToday}}"
+            class="today-btn tap-pill"
+            hover-class="is-pressed"
+            hover-start-time="10"
+            hover-stay-time="70"
+            bindtap="handleToday"
+            aria-role="button"
+          >回到今天</text>
+        </view>
+        <view
+          class="month-nav tap-pill"
+          hover-class="is-pressed"
+          hover-start-time="10"
+          hover-stay-time="70"
+          bindtap="handleNextMonth"
+          aria-role="button"
+          aria-label="下个月"
+        >›</view>
       </view>
-      <view class="month-nav" bindtap="handleNextMonth" aria-role="button" aria-label="下个月">›</view>
+
+      <view class="week-grid">
+        <text wx:for="{{weekLabels}}" wx:key="*this">{{item}}</text>
+      </view>
+
+      <view class="day-grid {{monthMotion}}-{{monthTick ? 'b' : 'a'}}">
+        <view
+          wx:for="{{days}}"
+          wx:key="date"
+          data-date="{{item.date}}"
+          hover-class="day-pressed"
+          hover-start-time="10"
+          hover-stay-time="60"
+          bindtap="handleSelectDay"
+          aria-role="button"
+          aria-label="{{item.day}}日{{item.hasEvents ? '，有食材到期' : ''}}"
+          class="day-cell {{item.inCurrentMonth ? '' : 'muted'}} {{item.selected ? 'selected' : ''}} {{item.isToday ? 'today' : ''}}"
+        >
+          <text class="day-number tabular">{{item.day}}</text>
+          <text wx:if="{{item.hasEvents}}" class="day-dot" aria-hidden="true"></text>
+        </view>
+      </view>
     </view>
 
-    <view class="week-grid">
-      <text wx:for="{{weekLabels}}" wx:key="*this">{{item}}</text>
-    </view>
-
-    <view class="day-grid">
+    <!-- 空库存温和引导：不显示三个 0 与红字低分雷达 -->
+    <view wx:if="{{stats.total === 0}}" class="cal-empty-card fade-stage">
+      <image class="cal-empty-mascot" src="/images/mascot/fridge-empty.png" mode="aspectFit" aria-hidden="true" />
+      <text class="cal-empty-title">冰箱里还没有食材</text>
+      <text class="cal-empty-desc">添加食材后，这里会自动在日历标出到期日，并为你生成开饭雷达。</text>
       <view
-        wx:for="{{days}}"
-        wx:key="date"
-        data-date="{{item.date}}"
-        bindtap="handleSelectDay"
+        class="cal-empty-action tap-pill"
+        hover-class="is-pressed"
+        hover-start-time="10"
+        hover-stay-time="70"
+        bindtap="handleGoHome"
         aria-role="button"
-        aria-label="{{item.day}}日{{item.hasEvents ? '，有食材到期' : ''}}"
-        class="day-cell {{item.inCurrentMonth ? '' : 'muted'}} {{item.selected ? 'selected' : ''}} {{item.isToday ? 'today' : ''}}"
-      >
-        <text class="day-number">{{item.day}}</text>
-        <text wx:if="{{item.hasEvents}}" class="day-dot" aria-hidden="true"></text>
-      </view>
+      >去冰箱添加食材</view>
     </view>
-  </view>
 
-  <view class="stat-row">
-    <view class="stat-card" data-type="total" bindtap="handleStatsTap" aria-role="button">
-      <text class="stat-ic">🧺</text>
-      <view class="stat-col">
-        <text class="stat-num">{{stats.total}}</text>
-        <text class="stat-name">总库存</text>
-      </view>
-    </view>
-    <view class="stat-card warning" data-type="expiring" bindtap="handleStatsTap" aria-role="button">
-      <text class="stat-ic">⏰</text>
-      <view class="stat-col">
-        <text class="stat-num">{{stats.expiring}}</text>
-        <text class="stat-name">临期</text>
-      </view>
-    </view>
-    <view class="stat-card danger" data-type="overdue" bindtap="handleStatsTap" aria-role="button">
-      <text class="stat-ic">⚠️</text>
-      <view class="stat-col">
-        <text class="stat-num">{{stats.overdue}}</text>
-        <text class="stat-name">已过期</text>
-      </view>
-    </view>
-  </view>
-
-  <view class="sel-head">
-    <text class="sel-title">{{selectedDateText}} 到期</text>
-    <text class="sel-count">{{selectedItems.length}} 项</text>
-  </view>
-
-  <view wx:if="{{selectedItems.length === 0}}" class="sel-empty">这一天没有食材到期</view>
-  <view wx:else>
-    <view class="list-row" wx:for="{{selectedItems}}" wx:key="_id">
-      <view class="list-main">
-        <text class="list-name">{{item.name}}</text>
-        <text class="list-meta">{{item.category}} · {{item.storageLocation}}</text>
-      </view>
-      <text class="tag-inline {{item.bucket}}">{{item.statusLabel}}</text>
-      <view class="row-actions">
-        <view class="row-btn" data-id="{{item._id}}" bindtap="handleEdit" aria-role="button">编辑</view>
-        <view class="row-btn danger" data-id="{{item._id}}" data-name="{{item.name}}" bindtap="handleDelete" aria-role="button">删除</view>
-      </view>
-    </view>
-  </view>
-
-  <view class="meal-radar-card">
-    <image class="meal-radar-decor sparkle" src="/images/decor/sparkle.png" mode="aspectFit" aria-hidden="true" />
-
-    <view class="meal-radar-head">
-      <view class="meal-radar-title-wrap">
-        <image class="meal-radar-mascot" src="/images/mascot/fridge-chef.png" mode="aspectFit" aria-hidden="true" />
-        <view class="meal-radar-title-block">
-          <text class="meal-radar-title">开饭雷达检测报告</text>
-          <text class="meal-radar-subtitle">{{radar.statusText}} · {{radar.timeText}}</text>
+    <block wx:else>
+      <view class="stat-row fade-stage">
+        <view
+          class="stat-card tap-card"
+          hover-class="is-pressed-soft"
+          hover-start-time="10"
+          hover-stay-time="70"
+          data-type="total"
+          bindtap="handleStatsTap"
+          aria-role="button"
+        >
+          <text class="stat-ic" aria-hidden="true">🧺</text>
+          <view class="stat-col">
+            <text class="stat-num tabular">{{stats.total}}</text>
+            <text class="stat-name">总库存</text>
+          </view>
         </view>
-      </view>
-    </view>
-
-    <view class="meal-radar-console">
-      <view class="meal-radar-screen {{radar.levelClass}}">
-        <view class="radar-orbit orbit-one"></view>
-        <view class="radar-orbit orbit-two"></view>
-        <view class="radar-orbit orbit-three"></view>
-        <view class="radar-sweep"></view>
-        <view class="radar-core">
-          <text class="radar-score-label">可开饭指数</text>
-          <text class="radar-score-value">{{radar.score}}</text>
+        <view
+          class="stat-card warning tap-card"
+          hover-class="is-pressed-soft"
+          hover-start-time="10"
+          hover-stay-time="70"
+          data-type="expiring"
+          bindtap="handleStatsTap"
+          aria-role="button"
+        >
+          <text class="stat-ic" aria-hidden="true">⏰</text>
+          <view class="stat-col">
+            <text class="stat-num tabular">{{stats.expiring}}</text>
+            <text class="stat-name">临期</text>
+          </view>
+        </view>
+        <view
+          class="stat-card danger tap-card"
+          hover-class="is-pressed-soft"
+          hover-start-time="10"
+          hover-stay-time="70"
+          data-type="overdue"
+          bindtap="handleStatsTap"
+          aria-role="button"
+        >
+          <text class="stat-ic" aria-hidden="true">⚠️</text>
+          <view class="stat-col">
+            <text class="stat-num tabular">{{stats.overdue}}</text>
+            <text class="stat-name">已过期</text>
+          </view>
         </view>
       </view>
 
-      <view class="meal-radar-explain">
-        <text class="meal-radar-verdict {{radar.verdictClass || radar.levelClass}}">{{radar.levelTitle}}</text>
-        <view class="meal-radar-ranges">
-          <text class="{{radar.levelClass === 'high' ? 'on' : ''}}">高 80-99：适合开饭</text>
-          <text class="{{radar.levelClass === 'medium' ? 'on' : ''}}">中 50-79：建议补 1-2 样</text>
-          <text class="{{radar.levelClass === 'low' ? 'on' : ''}}">低 0-49：先处理风险或补货</text>
+      <view class="sel-section day-swap-{{dayTick ? 'b' : 'a'}}">
+        <view class="sel-head">
+          <text class="sel-title tabular">{{selectedDateText}} 到期</text>
+          <text class="sel-count tabular">{{selectedItems.length}} 项</text>
         </view>
-      </view>
-    </view>
 
-    <view class="meal-radar-priority {{radar.priorityItems.length > 0 ? '' : 'empty'}}">
-      <text class="meal-radar-priority-label">{{radar.priorityTitle}}</text>
-      <view wx:if="{{radar.priorityItems.length > 0}}" class="meal-radar-priority-chips">
-        <view class="meal-radar-priority-chip" wx:for="{{radar.priorityItems}}" wx:key="_id">
-          <text class="meal-radar-priority-name">{{item.name}}</text>
+        <view wx:if="{{selectedItems.length === 0}}" class="sel-empty">这一天没有食材到期</view>
+        <view wx:else>
+          <view
+            class="list-row tap-row"
+            hover-class="is-pressed-row"
+            hover-start-time="10"
+            hover-stay-time="70"
+            wx:for="{{selectedItems}}"
+            wx:key="_id"
+            data-id="{{item._id}}"
+            bindtap="handleEdit"
+            aria-role="button"
+          >
+            <view class="list-main">
+              <text class="list-name">{{item.name}}<text wx:if="{{item.quantityText}}" class="list-qty tabular"> {{item.quantityText}}</text></text>
+              <text class="list-meta">{{item.category}} · {{item.storageLocation}}</text>
+            </view>
+            <text class="tag-inline {{item.bucket}}">{{item.badgeText}}</text>
+            <view class="row-actions">
+              <view
+                class="row-btn primary {{consuming ? 'disabled' : ''}}"
+                hover-class="is-pressed"
+                hover-start-time="10"
+                hover-stay-time="70"
+                data-id="{{item._id}}"
+                catchtap="handleConsume"
+                aria-role="button"
+              >用掉</view>
+              <view
+                class="row-btn subtle-danger"
+                hover-class="is-pressed"
+                hover-start-time="10"
+                hover-stay-time="70"
+                data-id="{{item._id}}"
+                data-name="{{item.name}}"
+                catchtap="handleDelete"
+                aria-role="button"
+              >删除</view>
+            </view>
+          </view>
         </view>
       </view>
-      <text wx:else class="meal-radar-priority-empty">{{radar.priorityEmptyText}}</text>
-    </view>
-  </view>
+
+      <view class="meal-radar-card fade-stage {{radarPulseClass}}">
+        <view class="meal-radar-head">
+          <image class="meal-radar-mascot" src="/images/mascot/fridge-chef.png" mode="aspectFit" aria-hidden="true" />
+          <view class="meal-radar-title-block">
+            <text class="meal-radar-title">开饭雷达检测报告</text>
+            <text class="meal-radar-subtitle">{{radar.statusText}} · {{radar.timeText}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{radar.hasOnlyUnknownDates}}" class="meal-radar-unknown">
+          <text class="meal-radar-unknown-title">{{radar.levelTitle || '先补充到期日期'}}</text>
+          <text class="meal-radar-unknown-desc">这些食材还没有填到期日，补上日期后会自动计算提醒与开饭指数。</text>
+          <view
+            class="meal-radar-unknown-action tap-pill"
+            hover-class="is-pressed"
+            hover-start-time="10"
+            hover-stay-time="70"
+            data-type="total"
+            bindtap="handleStatsTap"
+            aria-role="button"
+          >查看全部库存去补日期</view>
+        </view>
+
+        <block wx:else>
+          <view class="meal-radar-console">
+            <view class="meal-radar-screen {{radar.levelClass}}">
+              <view class="radar-orbit orbit-one"></view>
+              <view class="radar-orbit orbit-two"></view>
+              <view class="radar-orbit orbit-three"></view>
+              <view class="radar-sweep {{radarPulseClass ? (radarSweepTick ? 'sweep-b' : 'sweep-a') : ''}}"></view>
+              <view class="radar-core">
+                <text class="radar-score-label">可开饭指数</text>
+                <text class="radar-score-value tabular">{{radar.score}}</text>
+              </view>
+            </view>
+
+            <view class="meal-radar-explain">
+              <text class="meal-radar-verdict {{radar.verdictClass || radar.levelClass}}">{{radar.levelTitle}}</text>
+              <view class="meal-radar-ranges tabular">
+                <text class="range-item high {{radar.levelClass === 'high' ? 'on' : ''}}">高 80–99 · 适合开饭</text>
+                <text class="range-item medium {{radar.levelClass === 'medium' ? 'on' : ''}}">中 50–79 · 建议补 1–2 样</text>
+                <text class="range-item low {{radar.levelClass === 'low' ? 'on' : ''}}">{{radar.lowRangeText || (radar.overdueCount > 0 ? '低 0–49 · 先处理过期食材' : '低 0–49 · 建议优先消化或补货')}}</text>
+              </view>
+            </view>
+          </view>
+
+          <view class="meal-radar-priority {{radar.priorityItems.length > 0 ? '' : 'empty'}}">
+            <text class="meal-radar-priority-label">{{radar.priorityTitle}}</text>
+            <view wx:if="{{radar.priorityItems.length > 0}}" class="meal-radar-priority-list">
+              <view
+                class="meal-radar-priority-item tap-pill {{item.bucket}}"
+                hover-class="is-pressed"
+                hover-start-time="10"
+                hover-stay-time="70"
+                wx:for="{{radar.priorityItems}}"
+                wx:key="_id"
+                data-id="{{item._id}}"
+                bindtap="handlePriorityItemTap"
+                aria-role="button"
+              >
+                <text class="priority-item-name">{{item.name}}</text>
+                <text class="priority-item-arrow" aria-hidden="true">›</text>
+              </view>
+            </view>
+            <text wx:else class="meal-radar-priority-empty">{{radar.priorityEmptyText}}</text>
+          </view>
+        </block>
+      </view>
+    </block>
   </block>
+
+  <!-- 底部操作提示条（与首页同套 5 秒可撤销交互） -->
+  <view
+    class="notice {{noticeMessage ? 'is-visible' : ''}}"
+    aria-hidden="{{!noticeMessage}}"
+  >
+    <text class="notice-text">{{noticeMessage || noticeDisplay}}</text>
+    <view
+      wx:if="{{undoConsumeVisible}}"
+      class="notice-undo tap-pill"
+      hover-class="is-pressed"
+      hover-start-time="10"
+      hover-stay-time="70"
+      catchtap="handleUndoConsume"
+      aria-role="button"
+    >撤销</view>
+    <view
+      wx:if="{{undoConsumeVisible}}"
+      class="notice-progress {{noticeTick ? 'tick-b' : 'tick-a'}}"
+      aria-hidden="true"
+    ></view>
+  </view>
 </view>
 
-<!-- 统计清单弹层 -->
-<view wx:if="{{listPanelVisible}}" class="mask" bindtap="handleCloseListPanel">
+<!-- 统计清单 / 优先食材操作弹层 -->
+<view
+  class="mask {{listPanelVisible ? 'is-open' : ''}}"
+  bindtap="handleCloseListPanel"
+  aria-hidden="{{!listPanelVisible}}"
+>
   <view class="sheet" catchtap="noop">
     <view class="sheet-head">
       <view>
         <text class="sheet-title">{{listPanelTitle}}</text>
         <text class="sheet-sub">{{listPanelSubtitle}}</text>
       </view>
-      <view class="sheet-close" bindtap="handleCloseListPanel" aria-role="button">关闭</view>
+      <view
+        class="sheet-close"
+        hover-class="is-pressed"
+        hover-start-time="10"
+        hover-stay-time="70"
+        bindtap="handleCloseListPanel"
+        aria-role="button"
+      >关闭</view>
     </view>
-    <scroll-view class="sheet-body" scroll-y enhanced show-scrollbar="{{false}}">
+    <scroll-view
+      class="sheet-body"
+      scroll-y
+      enhanced
+      show-scrollbar="{{false}}"
+      scroll-top="{{listPanelScrollTop}}"
+      bindscroll="handleListPanelScroll"
+    >
       <view wx:if="{{listPanelEmpty}}" class="sel-empty">{{listPanelEmpty}}</view>
       <view wx:else>
-        <view class="list-row" wx:for="{{listPanelItems}}" wx:key="_id">
+        <view
+          class="list-row tap-row"
+          hover-class="is-pressed-row"
+          hover-start-time="10"
+          hover-stay-time="70"
+          wx:for="{{listPanelItems}}"
+          wx:key="_id"
+          data-id="{{item._id}}"
+          bindtap="handleEdit"
+          aria-role="button"
+        >
           <view class="list-main">
-            <text class="list-name">{{item.name}}</text>
+            <text class="list-name">{{item.name}}<text wx:if="{{item.quantityText}}" class="list-qty tabular"> {{item.quantityText}}</text></text>
             <text class="list-meta">到期 {{item.expireDateText}} · {{item.storageLocation}}</text>
           </view>
-          <text class="tag-inline {{item.bucket}}">{{item.statusHint}}</text>
+          <text class="tag-inline {{item.bucket}}">{{item.badgeText}}</text>
           <view class="row-actions">
-            <view class="row-btn" data-id="{{item._id}}" catchtap="handleEdit" aria-role="button">编辑</view>
-            <view class="row-btn danger" data-id="{{item._id}}" data-name="{{item.name}}" catchtap="handleDelete" aria-role="button">删除</view>
+            <view
+              class="row-btn primary {{consuming ? 'disabled' : ''}}"
+              hover-class="is-pressed"
+              hover-start-time="10"
+              hover-stay-time="70"
+              data-id="{{item._id}}"
+              catchtap="handleConsume"
+              aria-role="button"
+            >用掉</view>
+            <view
+              class="row-btn subtle-danger"
+              hover-class="is-pressed"
+              hover-start-time="10"
+              hover-stay-time="70"
+              data-id="{{item._id}}"
+              data-name="{{item.name}}"
+              catchtap="handleDelete"
+              aria-role="button"
+            >删除</view>
           </view>
         </view>
       </view>

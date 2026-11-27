@@ -3,7 +3,14 @@ const FAMILY_STATE_STORAGE_KEY = 'fridge_family_state_v2'
 let familyStateRevision = 0
 let pendingRefresh = null
 
-function callFamilyFunction(action, payload = {}) {
+function callFamilyFunction(action, payload = {}, options = {}) {
+  const explicitFamilyId =
+    options && typeof options.expectedFamilyId === 'string'
+      ? options.expectedFamilyId.trim()
+      : ''
+  if (explicitFamilyId) {
+    return backend.family(action, { ...payload, expectedFamilyId: explicitFamilyId })
+  }
   const state = readCachedFamilyState()
   const scoped = state && !['getFamilyState', 'getInvitePreview', 'joinFamily', 'createFamily'].includes(action)
   return backend.family(action, scoped ? { ...payload, expectedFamilyId: state.family.id } : payload)
@@ -35,6 +42,15 @@ function isFamilyAccessRevoked(error) {
   return Boolean(
     error &&
       (error.code === 'NOT_IN_FAMILY' || error.code === 'FAMILY_UNAVAILABLE'),
+  )
+}
+
+function isFamilyScopeError(error) {
+  return Boolean(
+    error &&
+      (error.code === 'NOT_IN_FAMILY' ||
+        error.code === 'FAMILY_UNAVAILABLE' ||
+        error.code === 'INVENTORY_SCOPE_CHANGED'),
   )
 }
 
@@ -118,6 +134,7 @@ module.exports = {
   createInvite,
   getInvitePreview,
   isFamilyAccessRevoked,
+  isFamilyScopeError,
   joinFamily,
   leaveFamily,
   readCachedFamilyState,

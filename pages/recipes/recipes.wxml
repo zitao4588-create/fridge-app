@@ -1,37 +1,85 @@
 <view class="page recipes-page">
-  <view class="coming-card">
-    <image class="coming-spark spark-a" src="/images/decor/sparkle.png" mode="aspectFit" aria-hidden="true" />
-    <image class="coming-spark spark-b" src="/images/decor/sparkle.png" mode="aspectFit" aria-hidden="true" />
-    <image class="coming-leaf" src="/images/decor/leaf.png" mode="aspectFit" aria-hidden="true" />
+  <view class="coming-card fade-stage">
     <image class="coming-mascot" src="/images/mascot/fridge-chef.png" mode="aspectFit" aria-hidden="true" />
-    <text class="coming-badge">敬请期待</text>
     <text class="coming-title">菜谱搭配</text>
-    <text class="coming-desc">后续会陆续加入家常菜谱，帮你把冰箱里的食材安排成一餐。</text>
+    <text class="coming-status">即将推出 · 家常搭配规划</text>
+    <text class="coming-desc">后续会陆续加入家常菜谱，帮你把食材安排妥当。</text>
 
     <view class="coming-list">
       <view class="coming-item">
-        <text class="coming-ic">🥗</text>
-        <text>临期食材的家常吃法，减少浪费</text>
+        <text class="coming-ic" aria-hidden="true">🥗</text>
+        <text class="coming-item-text">临期食材的家常吃法，减少浪费</text>
       </view>
       <view class="coming-item">
-        <text class="coming-ic">🍳</text>
-        <text>按现有库存看「现在能做什么」</text>
+        <text class="coming-ic" aria-hidden="true">🍳</text>
+        <text class="coming-item-text">按现有库存看「现在能做什么」</text>
       </view>
       <view class="coming-item">
-        <text class="coming-ic">⭐</text>
-        <text>收藏常做的菜谱</text>
+        <text class="coming-ic" aria-hidden="true">⭐</text>
+        <text class="coming-item-text">收藏常做的菜谱</text>
       </view>
     </view>
   </view>
 
-  <view class="settings-card">
+  <view class="settings-card fade-stage">
     <text class="settings-title">隐私与数据</text>
-    <text class="settings-text">冰箱小雷达只保存你主动录入的食品信息，数据按当前微信账号隔离存储在服务端。开饭雷达使用本地规则计算，不默认把食材数据上传给第三方 AI。</text>
-    <view class="settings-actions">
-      <view class="settings-link primary" bindtap="handleOpenPrivacyPage" aria-role="button">查看小程序内隐私说明</view>
-      <view class="settings-link" bindtap="handleOpenPrivacy" aria-role="button">查看微信隐私保护指引</view>
-      <view class="settings-link" bindtap="handleOpenFeatures" aria-role="button">查看功能说明</view>
-      <view class="settings-link" bindtap="handleOpenAbout" aria-role="button">关于冰箱小雷达</view>
+    <text class="settings-text">冰箱小雷达只保存你主动录入的食品信息，按微信账号隔离存储在服务端。开饭雷达使用本地规则计算；拍包装辅助识别仅在你主动触发时临时上传单张包装照，经本服务内存转发腾讯云文字识别，原图与识别原文均不保存，须人工确认入库，也不把库存清单上传第三方大模型。</text>
+    <view class="settings-list">
+      <view
+        class="settings-row tap-row"
+        hover-class="is-pressed-row"
+        hover-start-time="10"
+        hover-stay-time="70"
+        bindtap="handleOpenPrivacyPage"
+        aria-role="button"
+      >
+        <text class="settings-row-label primary-ink">查看小程序内隐私说明</text>
+        <text class="settings-row-arrow" aria-hidden="true">›</text>
+      </view>
+      <view
+        class="settings-row tap-row"
+        hover-class="is-pressed-row"
+        hover-start-time="10"
+        hover-stay-time="70"
+        bindtap="handleOpenPrivacy"
+        aria-role="button"
+      >
+        <text class="settings-row-label">查看微信隐私保护指引</text>
+        <text class="settings-row-arrow" aria-hidden="true">›</text>
+      </view>
+      <view
+        class="settings-row tap-row"
+        hover-class="is-pressed-row"
+        hover-start-time="10"
+        hover-stay-time="70"
+        bindtap="handleOpenFeatures"
+        aria-role="button"
+      >
+        <text class="settings-row-label">查看功能说明</text>
+        <text class="settings-row-arrow" aria-hidden="true">›</text>
+      </view>
+      <view
+        class="settings-row tap-row"
+        hover-class="is-pressed-row"
+        hover-start-time="10"
+        hover-stay-time="70"
+        bindtap="handleOpenDataManagement"
+        aria-role="button"
+      >
+        <text class="settings-row-label">库存数据管理</text>
+        <text class="settings-row-arrow" aria-hidden="true">›</text>
+      </view>
+      <view
+        class="settings-row tap-row"
+        hover-class="is-pressed-row"
+        hover-start-time="10"
+        hover-stay-time="70"
+        bindtap="handleOpenAbout"
+        aria-role="button"
+      >
+        <text class="settings-row-label">关于冰箱小雷达</text>
+        <text class="settings-row-arrow" aria-hidden="true">›</text>
+      </view>
     </view>
   </view>
 </view>

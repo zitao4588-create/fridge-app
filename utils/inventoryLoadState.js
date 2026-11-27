@@ -108,7 +108,14 @@ function buildInventoryResultState(result) {
 }
 
 function buildInventoryErrorState(error, hasSnapshot) {
-  if (error && error.inventoryAccessUnverified) {
+  const isFamilyAccessError = Boolean(
+    error &&
+      (error.inventoryAccessUnverified ||
+        error.code === 'NOT_IN_FAMILY' ||
+        error.code === 'FAMILY_UNAVAILABLE' ||
+        error.code === 'INVENTORY_SCOPE_CHANGED'),
+  )
+  if (isFamilyAccessError) {
     return {
       key: INVENTORY_VIEW_KEYS.PERMISSION_UNVERIFIED,
       tone: 'error',

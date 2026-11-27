@@ -1,19 +1,188 @@
 <view class="page form-page">
-  <view class="form-card">
-    <view class="field">
+  <view wx:if="{{isEdit && loadState === 'loading'}}" class="form-card fade-stage">
+    <view class="skeleton-wrap">
+      <view class="skeleton-block sk-bar"></view>
+      <view class="skeleton-block sk-input"></view>
+      <view class="skeleton-block sk-chips"></view>
+      <view class="skeleton-block sk-input"></view>
+      <view class="skeleton-block sk-btn"></view>
+    </view>
+  </view>
+
+  <view wx:elif="{{isEdit && (loadState === 'missing' || loadState === 'error')}}" class="form-card form-state-card fade-stage">
+    <text class="form-state-title">{{loadState === 'missing' ? '该食材已被用完或删除' : '暂时无法读取这条食材'}}</text>
+    <text class="form-state-desc">{{loadState === 'missing' ? '可能已被家人或你在其他页面处理，返回即可查看最新库存。' : loadErrorMessage}}</text>
+    <view class="form-state-actions">
+      <view
+        wx:if="{{loadState === 'error' && !scopeLocked}}"
+        class="state-action-btn primary tap-pill"
+        hover-class="is-pressed"
+        hover-start-time="10"
+        hover-stay-time="70"
+        bindtap="handleRetryLoad"
+        aria-role="button"
+      >重新读取</view>
+      <view
+        class="state-action-btn tap-pill {{loadState === 'missing' || scopeLocked ? 'primary' : ''}}"
+        hover-class="is-pressed"
+        hover-start-time="10"
+        hover-stay-time="70"
+        bindtap="handleNavigateBack"
+        aria-role="button"
+      >返回</view>
+    </view>
+  </view>
+
+  <view wx:else class="form-card fade-stage">
+    <view class="scope-strip {{scopeIsFamily ? 'is-family' : ''}}">
+      <text class="scope-dot" aria-hidden="true"></text>
+      <text class="scope-text">{{scopeBannerText}}</text>
+    </view>
+
+    <view wx:if="{{scopeLocked}}" class="form-alert-card error" aria-role="alert">
+      <view class="form-alert-copy">
+        <text class="form-alert-title">库存归属或家庭权限已变化，已暂停保存以防写错冰箱</text>
+        <text class="form-alert-desc">请返回首页刷新当前冰箱归属后再继续操作。</text>
+      </view>
+      <view
+        class="alert-action-btn tap-pill"
+        hover-class="is-pressed"
+        hover-start-time="10"
+        hover-stay-time="70"
+        bindtap="handleScopeReturn"
+        aria-role="button"
+      >返回刷新</view>
+    </view>
+
+    <view wx:if="{{conflictBanner && !scopeLocked}}" class="form-alert-card warning" aria-role="alert">
+      <view class="form-alert-copy">
+        <text class="form-alert-title">这条食材刚才被更新过，当前修改已保留</text>
+        <text class="form-alert-desc">{{conflictLatestSummary || '点击刷新获取云端最新版本并逐项对比，确认后再决定采用或覆盖。'}}</text>
+      </view>
+      <view wx:if="{{conflictDiffItems.length > 0}}" class="conflict-diff-list">
+        <view wx:for="{{conflictDiffItems}}" wx:key="key" class="conflict-diff-row tabular">
+          <text class="conflict-diff-label">{{item.label}}</text>
+          <text class="conflict-diff-values">云端：{{item.serverValue}} → 我的：{{item.draftValue}}</text>
+        </view>
+      </view>
+      <view class="form-alert-actions">
+        <view
+          wx:if="{{!conflictHasLatest}}"
+          class="alert-action-btn primary tap-pill {{conflictRefreshing ? 'is-disabled' : ''}}"
+          hover-class="is-pressed"
+          hover-start-time="10"
+          hover-stay-time="70"
+          bindtap="handleRefreshConflictItem"
+          aria-role="button"
+          aria-disabled="{{conflictRefreshing}}"
+        >{{conflictRefreshing ? '刷新中…' : '刷新最新内容'}}</view>
+        <block wx:else>
+          <view
+            class="alert-action-btn primary tap-pill"
+            hover-class="is-pressed"
+            hover-start-time="10"
+            hover-stay-time="70"
+            bindtap="handleAdoptLatestConflictItem"
+            aria-role="button"
+          >采用云端最新</view>
+          <view
+            class="alert-action-btn danger tap-pill"
+            hover-class="is-pressed"
+            hover-start-time="10"
+            hover-stay-time="70"
+            bindtap="handleOverwriteWithDraft"
+            aria-role="button"
+          >保留我的修改并覆盖</view>
+        </block>
+      </view>
+    </view>
+
+    <view wx:if="{{!isEdit && ocrVisible}}" class="ocr-panel {{ocrDisabled ? 'is-disabled' : ''}}">
+      <view class="ocr-bar">
+        <view class="ocr-copy">
+          <text class="ocr-title">拍包装自动填</text>
+          <text class="ocr-sub">{{ocrDisabled ? ocrDisabledReason : '识别品名与日期（经腾讯云识别，原图不保存）'}}</text>
+        </view>
+        <view
+          class="ocr-trigger tap-pill {{ocrRecognizing ? 'busy' : ''}} {{ocrDisabled ? 'disabled' : ''}}"
+          hover-class="{{ocrDisabled ? '' : 'is-pressed'}}"
+          hover-start-time="10"
+          hover-stay-time="70"
+          bindtap="handleOcrScanTap"
+          aria-role="button"
+          aria-disabled="{{ocrRecognizing || saving || ocrDisabled}}"
+        >
+          <text wx:if="{{ocrRecognizing}}" class="ocr-dot" aria-hidden="true"></text>
+          <text>{{ocrDisabled ? '暂不可用' : (ocrRecognizing ? '识别中…' : '拍照 / 选图')}}</text>
+        </view>
+      </view>
+      <view class="collapse-grid {{ocrBanner ? 'is-open' : ''}}" aria-hidden="{{!ocrBanner}}">
+        <view class="collapse-inner">
+          <view class="ocr-banner {{ocrBanner ? ocrBanner.tone : ocrBannerDisplay.tone}}">
+            <text class="ocr-banner-text">{{ocrBanner ? ocrBanner.text : ocrBannerDisplay.text}}</text>
+            <view wx:if="{{ocrBanner && (ocrCanUndo || ocrBanner.needsPrivacyAuth)}}" class="ocr-banner-actions">
+              <view
+                wx:if="{{ocrBanner.needsPrivacyAuth}}"
+                class="ocr-banner-btn tap-pill"
+                hover-class="is-pressed"
+                hover-start-time="10"
+                hover-stay-time="70"
+                bindtap="handleOpenPrivacyContract"
+                aria-role="button"
+              >查看隐私指引</view>
+              <view
+                wx:if="{{ocrCanUndo}}"
+                class="ocr-banner-btn tap-pill"
+                hover-class="is-pressed"
+                hover-start-time="10"
+                hover-stay-time="70"
+                bindtap="handleUndoOcr"
+                aria-role="button"
+              >撤销识别</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view id="field-name" class="field {{errors.name ? (errorShake ? 'shake-b' : 'shake-a') : ''}}">
       <text class="field-label">食品名称</text>
       <input
-        class="native-input"
+        class="native-input {{errors.name ? 'input-error' : ''}}"
         value="{{form.name}}"
-        placeholder="例如：牛奶、鸡蛋、菠菜，也可输 nn / jd"
+        placeholder="例如：牛奶、鸡蛋、菠菜（输 nn / jd 可点选）"
         aria-label="食品名称"
         maxlength="30"
         bindinput="handleNameInput"
       />
-      <view wx:if="{{lexiconHint}}" class="lexicon-hint">
-        <text>{{lexiconHint}}，保存前可手动修改。</text>
+      <view class="collapse-grid {{lexiconSuggestions.length > 0 ? 'is-open' : ''}}" aria-hidden="{{lexiconSuggestions.length === 0}}">
+        <view class="collapse-inner">
+          <view class="lexicon-suggest-box">
+            <text class="lexicon-suggest-title">词库联想（点一下填入）</text>
+            <view class="lexicon-suggest-row">
+              <view
+                wx:for="{{lexiconSuggestions}}"
+                wx:key="key"
+                class="lexicon-suggest-chip tap-pill tabular"
+                hover-class="is-pressed"
+                hover-start-time="10"
+                hover-stay-time="70"
+                data-index="{{index}}"
+                bindtap="handleLexiconSuggestionTap"
+                aria-role="button"
+              >{{item.label}}</view>
+            </view>
+          </view>
+        </view>
       </view>
-      <view wx:if="{{!isEdit && recentFoods.length > 0}}" class="recent-panel">
+      <view class="collapse-grid {{lexiconHint ? 'is-open' : ''}}" aria-hidden="{{!lexiconHint}}">
+        <view class="collapse-inner">
+          <view class="lexicon-hint">
+            <text>{{lexiconHint || lexiconHintDisplay}}，保存前可手动修改。</text>
+          </view>
+        </view>
+      </view>
+      <view wx:if="{{!isEdit && !scopeLocked && recentFoods.length > 0}}" class="recent-panel">
         <view class="recent-head">
           <text class="recent-title">最近常加</text>
           <text class="recent-sub">点一下再加一次</text>
@@ -23,13 +192,16 @@
             <view
               wx:for="{{recentFoods}}"
               wx:key="key"
-              class="recent-chip"
+              class="recent-chip tap-pill"
+              hover-class="is-pressed"
+              hover-start-time="10"
+              hover-stay-time="70"
               data-index="{{index}}"
               bindtap="handleRecentTap"
               aria-role="button"
             >
               <text class="recent-name">{{item.name}}</text>
-              <text class="recent-meta">{{item.meta}}</text>
+              <text class="recent-meta tabular">{{item.meta}}</text>
             </view>
           </view>
         </scroll-view>
@@ -43,13 +215,24 @@
         <view
           wx:for="{{visibleCategories}}"
           wx:key="*this"
-          class="chip {{form.category === item ? 'active' : ''}}"
+          class="chip tap-pill {{form.category === item ? 'active' : ''}}"
+          hover-class="is-pressed"
+          hover-start-time="10"
+          hover-stay-time="70"
           data-category="{{item}}"
           bindtap="handleCategoryTap"
           aria-role="button"
         >{{item}}</view>
-        <view class="chip chip-more" bindtap="handleToggleCategories" aria-role="button">
-          {{showAllCategories ? '收起' : '更多 ▾'}}
+        <view
+          class="chip chip-more tap-pill"
+          hover-class="is-pressed"
+          hover-start-time="10"
+          hover-stay-time="70"
+          bindtap="handleToggleCategories"
+          aria-role="button"
+        >
+          <text>{{showAllCategories ? '收起' : '更多'}}</text>
+          <text class="chip-chevron {{showAllCategories ? 'expanded' : ''}}" aria-hidden="true">▾</text>
         </view>
       </view>
     </view>
@@ -60,19 +243,34 @@
         <view
           wx:for="{{locationOptions}}"
           wx:key="*this"
-          class="chip {{form.storageLocation === item ? 'active' : ''}}"
+          class="chip tap-pill {{form.storageLocation === item ? 'active' : ''}}"
+          hover-class="is-pressed"
+          hover-start-time="10"
+          hover-stay-time="70"
           data-index="{{index}}"
           bindtap="handleLocationTap"
           aria-role="button"
         >{{item}}</view>
       </view>
-      <view wx:if="{{showLocationRecommend}}" class="recommend">
-        <text class="recommend-text">推荐放「{{recommendedStorageLocation}}」（当前：{{form.storageLocation}}）</text>
-        <button class="native-button native-button-small" bindtap="handleApplyRecommendedLocation">采纳</button>
+      <view class="collapse-grid {{showLocationRecommend ? 'is-open' : ''}}" aria-hidden="{{!showLocationRecommend}}">
+        <view class="collapse-inner">
+          <view class="recommend">
+            <text class="recommend-text">推荐放「{{recommendedStorageLocation || lastRecommendedLocation}}」（当前：{{form.storageLocation}}）</text>
+            <view
+              class="native-button-small tap-pill"
+              hover-class="is-pressed"
+              hover-start-time="10"
+              hover-stay-time="70"
+              bindtap="handleApplyRecommendedLocation"
+              aria-role="button"
+              aria-disabled="{{!showLocationRecommend}}"
+            >采纳</view>
+          </view>
+        </view>
       </view>
     </view>
 
-    <view class="field quantity-field">
+    <view id="field-quantity" class="field quantity-field {{errors.quantity ? (errorShake ? 'shake-b' : 'shake-a') : ''}}">
       <view class="quantity-switch-row">
         <view class="quantity-copy">
           <text class="field-label quantity-label">记录数量</text>
@@ -85,61 +283,122 @@
           aria-label="是否记录数量"
         />
       </view>
-      <view wx:if="{{form.quantityTracked}}" class="quantity-input">
-        <input
-          class="native-input"
-          type="number"
-          value="{{form.quantity}}"
-          placeholder="请输入数量"
-          aria-label="食材数量"
-          bindinput="handleQuantityInput"
-        />
-        <text class="quantity-preview">首页显示为 ×{{form.quantity || 1}}</text>
+      <view class="collapse-grid {{form.quantityTracked ? 'is-open' : ''}}" aria-hidden="{{!form.quantityTracked}}">
+        <view class="collapse-inner">
+          <view class="quantity-input">
+            <input
+              class="native-input {{errors.quantity ? 'input-error' : ''}}"
+              type="number"
+              disabled="{{!form.quantityTracked}}"
+              value="{{form.quantity}}"
+              placeholder="请输入数量"
+              aria-label="食材数量"
+              bindinput="handleQuantityInput"
+            />
+            <text class="quantity-preview tabular">首页显示 ×{{form.quantity || 1}}</text>
+          </view>
+        </view>
       </view>
       <text wx:if="{{errors.quantity}}" class="field-error" aria-role="alert">{{errors.quantity}}</text>
     </view>
 
-    <view class="field">
+    <view class="field {{(errors.productionDate || errors.shelfLifeDays || errors.expireDate) ? (errorShake ? 'shake-b' : 'shake-a') : ''}}">
       <text class="field-label">过期日期</text>
       <view class="seg">
-        <view class="seg-item {{dateMode === 'production' ? 'active' : ''}}" data-mode="production" bindtap="handleDateModeTap" aria-role="button">生产日 + 保质期</view>
-        <view class="seg-item {{dateMode === 'expire' ? 'active' : ''}}" data-mode="expire" bindtap="handleDateModeTap" aria-role="button">直接选过期日</view>
+        <view
+          class="seg-thumb {{dateMode === 'expire' ? 'right' : 'left'}}"
+          aria-hidden="true"
+        ></view>
+        <view
+          class="seg-item {{dateMode === 'production' ? 'active' : ''}}"
+          data-mode="production"
+          bindtap="handleDateModeTap"
+          aria-role="button"
+        >生产日 + 保质期</view>
+        <view
+          class="seg-item {{dateMode === 'expire' ? 'active' : ''}}"
+          data-mode="expire"
+          bindtap="handleDateModeTap"
+          aria-role="button"
+        >直接选过期日</view>
       </view>
 
-      <block wx:if="{{dateMode === 'production'}}">
-        <picker
-          mode="date"
-          value="{{form.productionDate || today}}"
-          start="2018-01-01"
-          end="2035-12-31"
-          data-target="production"
-          bindchange="handleDateConfirm"
-          aria-label="选择生产日期"
-        >
-          <view class="date-cell">
-            <text class="date-cell-title">生产日期</text>
-            <view class="date-cell-value">
-              <text>{{form.productionDate || '点此选择'}}</text>
-              <text class="date-cell-arrow">›</text>
+      <view class="collapse-grid {{ocrDateChips.length > 0 ? 'is-open' : ''}}" aria-hidden="{{ocrDateChips.length === 0}}">
+        <view class="collapse-inner">
+          <view class="ocr-date-box">
+            <text class="ocr-date-label">包装扫出的日期（点一下填入）</text>
+            <view class="ocr-date-chips tabular">
+              <view
+                wx:for="{{ocrDateChips}}"
+                wx:key="key"
+                class="ocr-date-chip tap-pill {{item.primary ? 'primary' : ''}}"
+                hover-class="is-pressed"
+                hover-start-time="10"
+                hover-stay-time="70"
+                data-index="{{index}}"
+                bindtap="handleOcrDateChipTap"
+                aria-role="button"
+              >{{item.label}}</view>
             </view>
           </view>
-        </picker>
-        <view class="shelf-input">
-          <input
-            class="native-input"
-            type="number"
-            value="{{form.shelfLifeDays}}"
-            placeholder="保质期天数，例如 7 / 30 / 180"
-            aria-label="保质期天数"
-            bindinput="handleShelfLifeInput"
-          />
         </view>
-        <text class="date-result {{form.expireDate ? 'active' : ''}}">{{form.productionDate && form.shelfLifeDays && form.expireDate ? '自动生成过期日：' + form.expireDate : '填写后自动生成过期日'}}</text>
+      </view>
+
+      <view wx:if="{{dateMode === 'production'}}" class="date-pane">
+        <view id="field-productionDate">
+          <picker
+            mode="date"
+            value="{{form.productionDate || today}}"
+            start="2018-01-01"
+            end="2035-12-31"
+            data-target="production"
+            bindchange="handleDateConfirm"
+            aria-label="选择生产日期"
+          >
+            <view class="date-cell tap-row {{errors.productionDate ? 'input-error' : ''}}" hover-class="is-pressed-row" hover-start-time="10" hover-stay-time="70">
+              <text class="date-cell-title">生产日期</text>
+              <view class="date-cell-value tabular">
+                <text>{{form.productionDate || '点此选择'}}</text>
+                <text class="date-cell-arrow">›</text>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view id="field-shelfLifeDays" class="shelf-box">
+          <view class="shelf-row {{errors.shelfLifeDays ? 'input-error' : ''}}">
+            <text class="shelf-label">保质期</text>
+            <input
+              class="shelf-field-input tabular"
+              type="number"
+              value="{{form.shelfLifeDays}}"
+              placeholder="输入天数"
+              aria-label="保质期天数"
+              bindinput="handleShelfLifeInput"
+            />
+            <text class="shelf-unit">天</text>
+          </view>
+          <view class="shelf-presets">
+            <view
+              wx:for="{{shelfLifePresets}}"
+              wx:key="days"
+              class="shelf-preset-chip tap-pill tabular {{form.shelfLifeDays == item.days && form.shelfLifeDays !== '' ? 'active' : ''}}"
+              hover-class="is-pressed"
+              hover-start-time="10"
+              hover-stay-time="70"
+              data-days="{{item.days}}"
+              bindtap="handleShelfLifePresetTap"
+              aria-role="button"
+            >{{item.label}}</view>
+          </view>
+        </view>
+
+        <text id="field-expireDate" class="date-result tabular {{form.expireDate ? 'active' : ''}}">{{form.productionDate && form.shelfLifeDays && form.expireDate ? '自动生成过期日：' + form.expireDate : '填写后自动生成过期日'}}</text>
         <text wx:if="{{errors.productionDate}}" class="field-error" aria-role="alert">{{errors.productionDate}}</text>
         <text wx:if="{{errors.shelfLifeDays}}" class="field-error" aria-role="alert">{{errors.shelfLifeDays}}</text>
-      </block>
+      </view>
 
-      <block wx:else>
+      <view wx:else id="field-expireDate" class="date-pane">
         <picker
           mode="date"
           value="{{form.expireDate || today}}"
@@ -149,15 +408,15 @@
           bindchange="handleDateConfirm"
           aria-label="选择过期日期"
         >
-          <view class="date-cell">
+          <view class="date-cell tap-row {{errors.expireDate ? 'input-error' : ''}}" hover-class="is-pressed-row" hover-start-time="10" hover-stay-time="70">
             <text class="date-cell-title">过期日期</text>
-            <view class="date-cell-value">
+            <view class="date-cell-value tabular">
               <text>{{form.expireDate || '点此选择'}}</text>
               <text class="date-cell-arrow">›</text>
             </view>
           </view>
         </picker>
-      </block>
+      </view>
 
       <text wx:if="{{errors.expireDate}}" class="field-error" aria-role="alert">{{errors.expireDate}}</text>
     </view>
@@ -174,8 +433,28 @@
       />
     </view>
 
-    <button class="native-button submit-btn {{saving ? 'native-button-disabled' : ''}}" loading="{{saving}}" disabled="{{saving}}" bindtap="handleSubmit">
-      {{isEdit ? '保存修改' : '保存食品'}}
-    </button>
+    <view class="submit-actions">
+      <button
+        class="native-button submit-btn tap-pill {{saving || scopeLocked ? 'native-button-disabled' : ''}}"
+        hover-class="{{saving || scopeLocked ? '' : 'is-pressed'}}"
+        hover-start-time="10"
+        hover-stay-time="70"
+        loading="{{saving}}"
+        disabled="{{saving || scopeLocked}}"
+        bindtap="handleSubmit"
+      >
+        {{isEdit ? '保存修改' : '保存食品'}}
+      </button>
+      <view
+        wx:if="{{!isEdit}}"
+        class="secondary-submit-btn tap-pill {{saving || scopeLocked ? 'is-disabled' : ''}}"
+        hover-class="{{saving || scopeLocked ? '' : 'is-pressed'}}"
+        hover-start-time="10"
+        hover-stay-time="70"
+        bindtap="handleSubmitAndContinue"
+        aria-role="button"
+        aria-disabled="{{saving || scopeLocked}}"
+      >保存并再加一样</view>
+    </view>
   </view>
 </view>

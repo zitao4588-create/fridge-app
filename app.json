@@ -17,6 +17,7 @@
       ]
     }
   ],
+  "resizable": true,
   "window": {
     "navigationBarTitleText": "冰箱小雷达",
     "navigationBarBackgroundColor": "#FFF9EA",
@@ -25,7 +26,7 @@
   },
   "tabBar": {
     "custom": true,
-    "color": "#63746B",
+    "color": "#56665D",
     "selectedColor": "#087A49",
     "backgroundColor": "#FFFEF8",
     "borderStyle": "white",

@@ -1,74 +1,165 @@
 <view class="page family-page">
   <view class="family-head">
-    <text class="family-kicker">私有家庭库存</text>
     <text class="family-title">{{state ? state.family.name : '和家人一起管冰箱'}}</text>
     <text class="family-sub">仅受邀成员可查看和修改，不公开展示家庭内容。</text>
   </view>
 
-  <view wx:if="{{loading}}" class="family-status">正在读取家庭状态…</view>
-  <view wx:if="{{pageError}}" class="family-error">{{pageError}}</view>
+  <view wx:if="{{(loading || inviteLoading) && !state && !pageError && !inviteError}}" class="skeleton-wrap" aria-hidden="true">
+    <view class="skeleton-block sk-family-card"></view>
+    <view class="skeleton-block sk-family-list"></view>
+  </view>
+
+  <view wx:if="{{pageError}}" class="family-error fade-stage" aria-role="alert">
+    <text class="family-error-text">{{pageError}}</text>
+    <view
+      wx:if="{{!loading && !state && !invitePreview}}"
+      class="secondary-action tap-pill"
+      hover-class="is-pressed"
+      hover-start-time="10"
+      hover-stay-time="70"
+      bindtap="handleRetryState"
+      aria-role="button"
+    >重新读取家庭状态</view>
+  </view>
+
   <view
     wx:if="{{operationResult}}"
-    class="operation-result operation-result--{{operationResult.tone}}"
+    class="operation-result fade-stage operation-result--{{operationResult.tone}}"
   >
     <text class="result-title">{{operationResult.title}}</text>
     <text class="result-detail">{{operationResult.detail}}</text>
+    <view
+      wx:if="{{showGoHomeAction}}"
+      class="result-action tap-pill"
+      hover-class="is-pressed"
+      hover-start-time="10"
+      hover-stay-time="70"
+      bindtap="handleGoHome"
+      aria-role="button"
+    >去看看家庭冰箱</view>
   </view>
 
-  <view wx:if="{{invitePreview && state}}" class="invite-panel">
+  <view wx:if="{{!loading && !inviteLoading && invitePreview && (state || invitePreview.alreadyInFamily)}}" class="invite-panel fade-stage">
     <text class="panel-title">收到「{{invitePreview.familyName}}」的邀请</text>
     <text class="panel-meta">你已有家庭，暂时无法加入另一个家庭。退出后，共享食材仍留在原家庭。可先与家人确认，再决定是否切换。</text>
+    <view
+      wx:if="{{!state}}"
+      class="secondary-action tap-pill"
+      hover-class="is-pressed"
+      hover-start-time="10"
+      hover-stay-time="70"
+      bindtap="handleRetryState"
+      aria-role="button"
+    >刷新家庭状态</view>
   </view>
-  <view wx:if="{{invitePreview && !state}}" class="invite-panel">
-    <text class="panel-label">家庭邀请</text>
-    <text class="panel-title">{{invitePreview.familyName}}</text>
-    <text class="panel-meta">邀请有效至 {{invitePreview.expiresText}}</text>
+
+  <view wx:elif="{{!loading && !inviteLoading && invitePreview && !state && (pageError || !stateConfirmed)}}" class="invite-panel fade-stage" aria-role="alert">
+    <text class="panel-title">收到「{{invitePreview.familyName}}」的邀请</text>
+    <text class="panel-meta">暂时无法确认你当前的家庭归属，请先刷新家庭状态后再决定是否加入。</text>
+    <view
+      class="secondary-action tap-pill"
+      hover-class="is-pressed"
+      hover-start-time="10"
+      hover-stay-time="70"
+      bindtap="handleRetryState"
+      aria-role="button"
+    >重新核验状态</view>
+  </view>
+
+  <view wx:elif="{{!loading && !inviteLoading && invitePreview && !state && stateConfirmed && !pageError}}" class="invite-panel fade-stage">
+    <text class="panel-title">加入「{{invitePreview.familyName}}」</text>
+    <text class="panel-meta tabular">邀请有效至 {{invitePreview.expiresText}}</text>
     <text class="panel-meta">加入后，你现有的个人库存会迁入家庭。以后退出或被移除时，这些库存不会自动回到个人库存。</text>
-    <view class="primary-action {{operating ? 'disabled' : ''}}" bindtap="handleJoinFamily" aria-role="button">确认加入</view>
+    <view
+      class="primary-action tap-pill {{operating ? 'disabled' : ''}}"
+      hover-class="is-pressed"
+      hover-start-time="10"
+      hover-stay-time="70"
+      bindtap="handleJoinFamily"
+      aria-role="button"
+    >确认加入</view>
   </view>
 
-  <view wx:elif="{{!loading && !state && !serviceUnavailable}}" class="create-panel">
-    <text class="panel-label">创建家庭</text>
-    <input
-      class="family-input"
-      value="{{familyName}}"
-      maxlength="20"
-      placeholder="输入家庭名称"
-      bindinput="handleFamilyNameInput"
-      aria-label="家庭名称"
-    />
-    <text class="panel-meta">创建后，你现有的个人库存会迁入家庭库存，由受邀成员共同管理。</text>
-    <view class="primary-action {{operating ? 'disabled' : ''}}" bindtap="handleCreateFamily" aria-role="button">创建家庭库存</view>
+  <view wx:if="{{!loading && !inviteLoading && pendingInviteCode && inviteError && !state}}" class="invite-error-panel fade-stage" aria-role="alert">
+    <text class="panel-title">邀请已失效</text>
+    <text class="panel-meta">{{inviteError}}</text>
+    <view
+      wx:if="{{!showCreateAfterInviteError && stateConfirmed && !pageError && !serviceUnavailable}}"
+      class="secondary-action tap-pill"
+      hover-class="is-pressed"
+      hover-start-time="10"
+      hover-stay-time="70"
+      bindtap="handleShowCreateAfterInviteError"
+      aria-role="button"
+    >改由我来新建家庭</view>
   </view>
 
-  <view wx:if="{{state && state.migrationPending}}" class="migration-panel">
-    <text class="panel-title">家庭已建立，库存迁移未完成</text>
-    <text class="panel-meta">家庭关系已经成功建立，但原个人库存尚未全部迁入。迁移完成前，家庭成员不会看到不完整的数据。</text>
-    <view class="secondary-action" bindtap="handleRetryMigration" aria-role="button">继续迁移</view>
-  </view>
+  <block wx:if="{{!loading && !inviteLoading && stateConfirmed && !pageError && !state && !serviceUnavailable && !invitePreview && (!pendingInviteCode || (inviteError && showCreateAfterInviteError))}}">
+    <view class="create-panel fade-stage">
+      <text class="panel-title">创建家庭</text>
+      <input
+        class="family-input"
+        value="{{familyName}}"
+        maxlength="20"
+        placeholder="输入家庭名称"
+        bindinput="handleFamilyNameInput"
+        aria-label="家庭名称"
+      />
+      <text class="panel-meta">创建后，你现有的个人库存会迁入家庭库存，由受邀成员共同管理。</text>
+      <view
+        class="primary-action tap-pill {{operating ? 'disabled' : ''}}"
+        hover-class="is-pressed"
+        hover-start-time="10"
+        hover-stay-time="70"
+        bindtap="handleCreateFamily"
+        aria-role="button"
+      >创建家庭库存</view>
+    </view>
 
-  <block wx:if="{{state && !state.migrationPending}}">
-    <view class="data-guide">
-      <text class="panel-label">家庭数据会怎样</text>
+    <view class="join-guide-panel fade-stage">
+      <text class="section-title">怎么加入家人的冰箱？</text>
+      <text class="guide-line">如果家人已经建好家庭，请让创建者在「家庭库存」页点「生成家庭邀请」并转发给你，你在微信里点开邀请卡片即可加入。</text>
+    </view>
+
+    <view class="data-guide fade-stage">
+      <text class="section-title">家庭数据会怎样</text>
       <text class="guide-line">创建或加入家庭时，个人库存会迁入家庭库存。</text>
       <text class="guide-line">普通成员退出或被移除后，已迁入库存仍留在家庭，不会自动回到个人库存。</text>
       <text class="guide-line">创建者移除其他成员并解散家庭后，当前家庭库存恢复为创建者的个人库存。</text>
     </view>
+  </block>
 
-    <view class="member-section">
+  <view wx:if="{{state && state.migrationPending}}" class="migration-panel fade-stage">
+    <text class="panel-title">家庭已建立，库存迁移未完成</text>
+    <text class="panel-meta">家庭关系已经成功建立，但原个人库存尚未全部迁入。迁移完成前，家庭成员不会看到不完整的数据。</text>
+    <view
+      class="secondary-action tap-pill"
+      hover-class="is-pressed"
+      hover-start-time="10"
+      hover-stay-time="70"
+      bindtap="handleRetryMigration"
+      aria-role="button"
+    >继续迁移</view>
+  </view>
+
+  <block wx:if="{{state && !state.migrationPending}}">
+    <view class="member-section fade-stage">
       <view class="section-head">
         <text class="section-title">家庭成员</text>
-        <text class="section-count">{{state.family.memberCount}}</text>
+        <text class="section-count tabular">{{state.family.memberCount}}</text>
       </view>
       <view class="member-row" wx:for="{{state.members}}" wx:key="id">
         <view class="member-avatar">{{item.role === 'owner' ? '主' : '成'}}</view>
         <view class="member-copy">
           <text class="member-name">{{item.label}}</text>
-          <text class="member-role">{{item.role === 'owner' ? '创建者' : '可编辑成员'}}</text>
+          <text class="member-role tabular">{{item.role === 'owner' ? '创建者' : '可编辑成员'}}{{item.joinedAtText ? ' · ' + item.joinedAtText : ''}}</text>
         </view>
         <view
           wx:if="{{state.membership.role === 'owner' && item.role !== 'owner'}}"
-          class="remove-member"
+          class="remove-member tap-pill"
+          hover-class="is-pressed"
+          hover-start-time="10"
+          hover-stay-time="70"
           data-id="{{item.id}}"
           bindtap="handleRemoveMember"
           aria-role="button"
@@ -76,17 +167,100 @@
       </view>
     </view>
 
-    <view wx:if="{{state.membership.role === 'owner'}}" class="invite-actions">
-      <button wx:if="{{!inviteCode}}" class="share-action" loading="{{operating}}" disabled="{{operating}}" bindtap="handlePrepareInvite">生成家庭邀请</button>
-      <button wx:else class="share-action" open-type="share">分享家庭邀请</button>
-      <view wx:if="{{inviteCode}}" class="invite-live">
-        <text>本次邀请有效至 {{inviteExpiresText}}</text>
-        <view class="revoke-action" bindtap="handleRevokeInvite" aria-role="button">撤回</view>
+    <view wx:if="{{state.membership.role === 'owner'}}" class="invite-actions fade-stage">
+      <button
+        wx:if="{{inviteVerifying || !stateConfirmed}}"
+        class="share-action disabled"
+        loading="{{inviteVerifying}}"
+        disabled="{{true}}"
+      >{{inviteVerifying ? '正在核验邀请状态…' : '正在同步家庭状态…'}}</button>
+      <button
+        wx:elif="{{!inviteCode}}"
+        class="share-action tap-pill"
+        hover-class="is-pressed"
+        hover-start-time="10"
+        hover-stay-time="70"
+        loading="{{operating}}"
+        disabled="{{operating}}"
+        bindtap="handlePrepareInvite"
+      >生成家庭邀请</button>
+      <button
+        wx:else
+        class="share-action tap-pill"
+        hover-class="is-pressed"
+        hover-start-time="10"
+        hover-stay-time="70"
+        open-type="share"
+      >分享家庭邀请</button>
+      <view wx:if="{{!inviteVerifying && inviteVerifyError}}" class="invite-verify-error" aria-role="alert">
+        <text class="invite-verify-error-text">{{inviteVerifyError}}</text>
+        <view
+          class="secondary-action tap-pill"
+          hover-class="is-pressed"
+          hover-start-time="10"
+          hover-stay-time="70"
+          bindtap="handleRetryInviteVerify"
+          aria-role="button"
+        >重试核验</view>
+      </view>
+      <text wx:if="{{!inviteVerifying && !inviteVerifyError && !inviteCode && inviteNotice}}" class="invite-notice">{{inviteNotice}}</text>
+      <view class="collapse-grid {{stateConfirmed && !inviteVerifying && !inviteVerifyError && inviteCode ? 'is-open' : ''}}" aria-hidden="{{!(stateConfirmed && !inviteVerifying && !inviteVerifyError && inviteCode)}}">
+        <view class="collapse-inner">
+          <view class="invite-live tabular">
+            <text>本次邀请有效至 {{inviteExpiresText || inviteExpiresDisplay}}</text>
+            <view
+              class="revoke-action tap-pill"
+              hover-class="is-pressed"
+              hover-start-time="10"
+              hover-stay-time="70"
+              bindtap="handleRevokeInvite"
+              aria-role="button"
+            >撤回</view>
+          </view>
+        </view>
       </view>
     </view>
 
-    <view class="leave-action" bindtap="handleLeaveFamily" aria-role="button">
-      {{state.membership.role === 'owner' ? '解散家庭' : '退出家庭'}}
+    <view class="data-guide data-guide--collapsible fade-stage">
+      <view
+        class="guide-toggle tap-row"
+        hover-class="is-pressed-row"
+        hover-start-time="10"
+        hover-stay-time="70"
+        bindtap="handleToggleGuide"
+        aria-role="button"
+        aria-expanded="{{guideExpanded}}"
+      >
+        <text class="guide-toggle-title">家庭数据会怎样</text>
+        <text class="guide-toggle-hint">{{guideExpanded ? '收起' : '查看说明'}}</text>
+      </view>
+      <view class="collapse-grid {{guideExpanded ? 'is-open' : ''}}" aria-hidden="{{!guideExpanded}}">
+        <view class="collapse-inner">
+          <view class="guide-body">
+            <text class="guide-line">创建或加入家庭时，个人库存会迁入家庭库存。</text>
+            <text class="guide-line">普通成员退出或被移除后，已迁入库存仍留在家庭，不会自动回到个人库存。</text>
+            <text class="guide-line">创建者移除其他成员并解散家庭后，当前家庭库存恢复为创建者的个人库存。</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="leave-wrap">
+      <view
+        class="leave-action tap-pill {{state.membership.role === 'owner' && state.family.memberCount > 1 ? 'is-disabled' : ''}}"
+        hover-class="{{state.membership.role === 'owner' && state.family.memberCount > 1 ? '' : 'is-pressed'}}"
+        hover-start-time="10"
+        hover-stay-time="70"
+        bindtap="handleLeaveFamily"
+        aria-role="button"
+        aria-disabled="{{state.membership.role === 'owner' && state.family.memberCount > 1}}"
+      >
+        {{state.membership.role === 'owner' ? '解散家庭' : '退出家庭'}}
+      </view>
+      <text
+        wx:if="{{state.membership.role === 'owner' && state.family.memberCount > 1}}"
+        class="leave-disabled-hint"
+      >需先移除其他成员后才能解散家庭</text>
     </view>
   </block>
 </view>

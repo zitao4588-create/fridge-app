@@ -85,6 +85,8 @@ module.exports = function createFamilyHandler(db) {
     const safeItem = { ...item }
     delete safeItem.parseRawText
     delete safeItem.imageCaptureId
+    delete safeItem.rawText
+    delete safeItem.imageBase64
     return safeItem
   }
 
@@ -506,8 +508,20 @@ module.exports = function createFamilyHandler(db) {
   }
 
   async function deleteItem(openid, event) {
-    const { membership, item } = await requireFamilyItem(openid, event.itemId)
+    const { membership } = await requireFamilyItem(openid, event.itemId)
     await db.runTransaction(async (transaction) => {
+      const itemRes = await transaction.collection(COLLECTIONS.items).doc(event.itemId).get()
+      const item = itemRes.data
+      if (!item || item.familyId !== membership.familyId) {
+        fail('ITEM_CHANGED', '库存状态刚刚变化，已为你刷新最新内容')
+      }
+      if (
+        event.expectedUpdatedAt !== undefined &&
+        event.expectedUpdatedAt !== null &&
+        event.expectedUpdatedAt !== (item.updatedAt ?? null)
+      ) {
+        fail('ITEM_CHANGED', '库存状态刚刚变化，已为你刷新最新内容')
+      }
       await transaction.collection(COLLECTIONS.items).doc(item._id).remove()
       await transaction.collection(COLLECTIONS.inventoryEvents).doc(randomId('event')).set({
         data: {
@@ -530,7 +544,14 @@ module.exports = function createFamilyHandler(db) {
       const itemRes = await transaction.collection(COLLECTIONS.items).doc(event.itemId).get()
       const item = itemRes.data
       if (!item || item.familyId !== membership.familyId) {
-        fail('ITEM_CHANGED', '库存已变化，请刷新后重试')
+        fail('ITEM_CHANGED', '库存状态刚刚变化，已为你刷新最新内容')
+      }
+      if (
+        event.expectedUpdatedAt !== undefined &&
+        event.expectedUpdatedAt !== null &&
+        event.expectedUpdatedAt !== (item.updatedAt ?? null)
+      ) {
+        fail('ITEM_CHANGED', '库存状态刚刚变化，已为你刷新最新内容')
       }
 
       const quantity = Number(item.quantity)
@@ -581,25 +602,26 @@ module.exports = function createFamilyHandler(db) {
         record.status !== 'active' ||
         Date.now() - record.createdAt > UNDO_TTL
       ) {
-        fail('UNDO_EXPIRED', '撤销时间已过或库存已经变化')
+        fail('UNDO_EXPIRED', '库存已清空或撤销时间已过，无法撤销')
       }
       const current = await read(COLLECTIONS.items, record.itemId)
+      const sanitizedBefore = record.before ? stripSensitiveLegacyFields(record.before) : null
       // Older events lack an after-state; do not guess whether restoring is safe.
-      if (!Object.prototype.hasOwnProperty.call(record, 'after') || !record.before ||
+      if (!Object.prototype.hasOwnProperty.call(record, 'after') || !sanitizedBefore ||
           !['decrease', 'remove'].includes(record.type) ||
           (record.type === 'decrease'
             ? !record.after || !current || !isDeepStrictEqual(
-              stripSensitiveLegacyFields(current), { ...record.before, ...record.after })
+              stripSensitiveLegacyFields(current), { ...sanitizedBefore, ...record.after })
             : record.after !== null || current)) {
         fail('ITEM_CHANGED', '库存已被其他操作改变，无法撤销，请刷新后查看')
       }
       const updatedAt = Math.max(Date.now(), (Number(current && current.updatedAt) || 0) + 1)
       if (record.type === 'decrease') {
         await transaction.collection(COLLECTIONS.items).doc(record.itemId).update({
-          data: { quantity: record.before.quantity, updatedAt },
+          data: { quantity: sanitizedBefore.quantity, updatedAt },
         })
       } else {
-        const restored = { ...record.before, updatedAt }
+        const restored = { ...sanitizedBefore, updatedAt }
         delete restored._id
         await transaction.collection(COLLECTIONS.items).doc(record.itemId).set({ data: restored })
       }
@@ -610,10 +632,43 @@ module.exports = function createFamilyHandler(db) {
     return { undone: true }
   }
 
-  async function clearItems(openid) {
+  async function clearItems(openid, event = {}) {
     const membership = await requireMembership(openid)
     if (!canManageFamily(membership.role)) fail('OWNER_ONLY', '只有家庭创建者可以清空家庭库存')
-    await db.collection(COLLECTIONS.items).where({ familyId: membership.familyId }).remove()
+    if (event.expectedFamilyId && membership.familyId !== event.expectedFamilyId) {
+      fail('INVENTORY_SCOPE_CHANGED', '家庭已变化，请刷新库存')
+    }
+    const now = Date.now()
+    await db.runTransaction(async (transaction) => {
+      const latestMembershipRes = await transaction
+        .collection(COLLECTIONS.familyMembers)
+        .where({ openid, status: 'active' })
+        .limit(1)
+        .get()
+      const latestMembership = (latestMembershipRes.data || [])[0] || null
+      if (!latestMembership) fail('NOT_IN_FAMILY', '你还没有加入家庭')
+      if (
+        latestMembership.familyId !== membership.familyId ||
+        (event.expectedFamilyId && latestMembership.familyId !== event.expectedFamilyId)
+      ) {
+        fail('INVENTORY_SCOPE_CHANGED', '家庭已变化，请刷新库存')
+      }
+      if (!canManageFamily(latestMembership.role)) {
+        fail('OWNER_ONLY', '只有家庭创建者可以清空家庭库存')
+      }
+      const familyRes = await transaction
+        .collection(COLLECTIONS.families)
+        .doc(latestMembership.familyId)
+        .get()
+      if (!familyRes.data || familyRes.data.status !== 'active') {
+        fail('FAMILY_UNAVAILABLE', '家庭已停用')
+      }
+      await transaction.collection(COLLECTIONS.items).where({ familyId: latestMembership.familyId }).remove()
+      await transaction
+        .collection(COLLECTIONS.inventoryEvents)
+        .where({ familyId: latestMembership.familyId, status: 'active' })
+        .update({ data: { status: 'invalidated', invalidatedAt: now } })
+    })
     return { cleared: true }
   }
 

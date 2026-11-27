@@ -92,6 +92,14 @@ assert.strictEqual(
 )
 assert.strictEqual(permissionUnverified.retainSnapshot, false)
 
+for (const code of ['NOT_IN_FAMILY', 'FAMILY_UNAVAILABLE', 'INVENTORY_SCOPE_CHANGED']) {
+  const scopeError = new Error('scope error')
+  scopeError.code = code
+  const state = buildInventoryErrorState(scopeError, true)
+  assert.strictEqual(state.key, INVENTORY_VIEW_KEYS.PERMISSION_UNVERIFIED)
+  assert.strictEqual(state.retainSnapshot, false)
+}
+
 const stale = buildInventoryErrorState(new Error('network failed'), true)
 assert.strictEqual(stale.key, INVENTORY_VIEW_KEYS.ERROR_STALE)
 assert.strictEqual(stale.retainSnapshot, true)

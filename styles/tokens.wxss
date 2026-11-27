@@ -1,69 +1,163 @@
 page {
-  /* Scene */
+  /* =========================================================
+     1. 严格 3 档正文字号体系 (gemini-frontend-design)
+     首屏/主视觉大数字使用 --fs-display / --fs-h1，正文区域严格锁定 3 档：
+     --fs-title (标题) / --fs-body (正文与主控件) / --fs-sm (辅助信息与标签)
+     ========================================================= */
+  --fs-display: 52rpx;
+  --fs-h1: 36rpx;
+  --fs-title: 30rpx;
+  --fs-body: 26rpx;
+  --fs-sm: 24rpx;
+
+  /* 圆角与间距节奏 */
+  --r-xl: 34rpx;
+  --r-lg: 28rpx;
+  --r-md: 20rpx;
+  --r-sm: 14rpx;
+  --r-pill: 999rpx;
+
+  /* =========================================================
+     2. 全项目统一动效语言 (Apple HIG 节奏与曲线)
+     快、轻、克制；高频交互更快，退场比进场更利落。
+     ========================================================= */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.32, 0, 0.67, 0);
+  --ease-spring: cubic-bezier(0.34, 1.28, 0.64, 1);
+
+  --dur-press: 85ms;
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-sheet-in: 240ms;
+  --dur-sheet-out: 180ms;
+
+  /* =========================================================
+     3. 暖奶薄荷语义令牌 (WCAG AA >= 4.5:1)
+     ========================================================= */
   --bg-page: #fff9ea;
   --cream-bg: #fff6e8;
   --cream-bg-2: #fffaf0;
   --cream-surface: #fffef8;
   --cream-line: #eadbc4;
 
-  /* Semantic accents (WCAG AA compliant) */
+  --surface-page-top: #fffaf0;
+  --surface-page-mid: #fff6e8;
+  --surface-page-bot: #fffaf0;
+  --surface-card: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-subtle: rgba(255, 246, 232, 0.72);
+  --surface-input: #ffffff;
+  --surface-sheet: #fffaf2;
+  --surface-tabbar: #fffef8;
+  --surface-chip: #fff6e8;
+  --surface-food-well: rgba(234, 248, 238, 0.48);
+
+  --border-hairline: rgba(37, 55, 48, 0.08);
+  --border-subtle: rgba(234, 219, 196, 0.85);
+  --border-accent: rgba(8, 122, 73, 0.24);
+  --mask-bg: rgba(24, 36, 31, 0.38);
+  --sheet-handle: rgba(37, 55, 48, 0.18);
+
+  /* 品牌与状态色 */
   --brand-mint: #28b978;
   --brand-mint-deep: #087a49;
   --brand-mint-soft: #eaf8ee;
+  --btn-primary-bg: #087a49;
+  --btn-primary-text: #ffffff;
+  --btn-disabled-bg: #5da682;
 
   --ice-bg: #f2fbff;
   --ice-soft: #ddf4ff;
-  --ice-mid: #a9ddf1;
-  --ice-ink: #1f6d89;
+  --ice-mid: #bae5f5;
+  --ice-ink: #1b637d;
 
   --honey-bg: #fff5dc;
   --honey-soft: #ffe7b2;
-  --honey: #ffb23e;
+  --honey: #cc7b10;
   --honey-deep: #9a5a0e;
 
   --coral-bg: #ffece6;
   --coral-deep: #b3392f;
 
-  /* Text */
+  /* 文本色（全部对卡片底色 >= 4.5:1） */
   --text-main: #253730;
-  --text-sub: #5c6a62;
-  --text-light: #647264;
+  --text-sub: #56665d;
+  --text-light: #627065;
+  --text-muted-day: #6b7871;
 
-  /* Neutral actions */
+  /* 中性操作 */
   --neutral-soft: #eef0ec;
-  --neutral-ink: #4d5a52;
+  --neutral-ink: #47544c;
 
-  /* Surfaces & clay shadows */
+  /* 浮层提示条 */
+  --notice-bg: rgba(29, 43, 38, 0.94);
+  --notice-text: #ffffff;
+  --notice-undo: #8ef0bd;
+  --skeleton-base: rgba(37, 55, 48, 0.07);
+
+  /* 表面渐变与轻阴影 */
   --grad-mint: linear-gradient(135deg, #16945d 0%, #087a49 100%);
   --grad-honey: linear-gradient(135deg, #e08719 0%, #b85f0b 100%);
-  --grad-card: linear-gradient(180deg, #ffffff 0%, #fffdf6 100%);
+  --grad-card: linear-gradient(180deg, #ffffff 0%, #fffdf8 100%);
   --grad-hero: linear-gradient(135deg, #eaf8ee 0%, #fff6e8 100%);
+  --grad-food-chip: linear-gradient(180deg, #ffffff 0%, #f8fcf9 100%);
 
-  --shadow-1: 0 6rpx 16rpx rgba(124, 138, 112, 0.10), 0 2rpx 4rpx rgba(124, 138, 112, 0.05);
-  --shadow-2: 0 14rpx 34rpx rgba(124, 138, 112, 0.16);
-  --shadow-ice: 0 14rpx 30rpx rgba(58, 175, 216, 0.12);
-  --shadow-mint: 0 10rpx 22rpx rgba(8, 122, 73, 0.22);
-  --shadow-honey: 0 10rpx 22rpx rgba(184, 95, 11, 0.22);
-  --shadow-warning: 0 6rpx 14rpx rgba(255, 178, 62, 0.14);
-  --hi-inset: inset 0 2rpx 0 rgba(255, 255, 255, 0.75);
+  --shadow-1: 0 4rpx 14rpx rgba(68, 84, 72, 0.07), 0 1rpx 3rpx rgba(68, 84, 72, 0.04);
+  --shadow-2: 0 16rpx 40rpx rgba(28, 42, 36, 0.16);
+  --shadow-ice: 0 10rpx 24rpx rgba(42, 148, 186, 0.12);
+  --shadow-mint: 0 8rpx 20rpx rgba(8, 122, 73, 0.20);
+  --shadow-honey: 0 8rpx 20rpx rgba(184, 95, 11, 0.18);
+  --shadow-warning: 0 6rpx 14rpx rgba(204, 123, 16, 0.12);
+  --hi-inset: inset 0 1rpx 0 rgba(255, 255, 255, 0.72);
 
-  /* 6-Zone color identities */
+  /* 6 分区语义色 */
   --zone-cold-tint: #ecf6ff;
   --zone-cold-accent: #5bb8dd;
-  --zone-cold-ink: #1f6d89;
+  --zone-cold-ink: #1b637d;
   --zone-freeze-tint: #eaf0ff;
   --zone-freeze-accent: #7c9be0;
-  --zone-freeze-ink: #3a52a3;
+  --zone-freeze-ink: #38509e;
   --zone-door-tint: #f1ece3;
   --zone-door-accent: #bfa074;
-  --zone-door-ink: #7d5f38;
+  --zone-door-ink: #755832;
   --zone-produce-tint: #e9f8ee;
   --zone-produce-accent: #34c785;
   --zone-produce-ink: #087a49;
   --zone-temp-tint: #f1eefa;
   --zone-temp-accent: #9b86d6;
-  --zone-temp-ink: #5d46a3;
+  --zone-temp-ink: #5a439e;
   --zone-ambient-tint: #fff4c8;
   --zone-ambient-accent: #d5a22f;
-  --zone-ambient-ink: #775615;
+  --zone-ambient-ink: #755413;
+}
+
+/* =========================================================
+   4. 宽屏 / 平板 / 桌面窗口字号与圆角锁定 (防 rpx 巨型放大)
+   ========================================================= */
+@media (min-width: 600px) {
+  page {
+    --fs-display: 28px;
+    --fs-h1: 20px;
+    --fs-title: 17px;
+    --fs-body: 14px;
+    --fs-sm: 12px;
+
+    --r-xl: 18px;
+    --r-lg: 15px;
+    --r-md: 11px;
+    --r-sm: 8px;
+  }
+}
+
+/* =========================================================
+   5. 系统「减少动态效果」无障碍支持
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  page {
+    --dur-press: 1ms;
+    --dur-fast: 1ms;
+    --dur-base: 1ms;
+    --dur-sheet-in: 1ms;
+    --dur-sheet-out: 1ms;
+  }
 }

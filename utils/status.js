@@ -37,15 +37,18 @@ function getExpiryStatus(expireDate) {
       key: 'unknown',
       days: null,
       hint: '未设置有效到期日',
+      badgeText: '日期待补',
       ...STATUS_META.unknown,
     }
   }
 
   if (diffDays < 0) {
+    const overdueText = `已过期 ${Math.abs(diffDays)} 天`
     return {
       key: 'overdue',
       days: diffDays,
-      hint: `已过期 ${Math.abs(diffDays)} 天`,
+      hint: overdueText,
+      badgeText: overdueText,
       ...STATUS_META.overdue,
     }
   }
@@ -55,6 +58,7 @@ function getExpiryStatus(expireDate) {
       key: 'critical',
       days: diffDays,
       hint: diffDays === 0 ? '今天到期' : `还剩 ${diffDays} 天`,
+      badgeText: diffDays === 0 ? '今天到期' : `剩 ${diffDays} 天`,
       ...STATUS_META.critical,
     }
   }
@@ -64,6 +68,7 @@ function getExpiryStatus(expireDate) {
       key: 'warning',
       days: diffDays,
       hint: `还剩 ${diffDays} 天`,
+      badgeText: `剩 ${diffDays} 天`,
       ...STATUS_META.warning,
     }
   }
@@ -73,6 +78,7 @@ function getExpiryStatus(expireDate) {
       key: 'soon',
       days: diffDays,
       hint: `还剩 ${diffDays} 天`,
+      badgeText: `剩 ${diffDays} 天`,
       ...STATUS_META.soon,
     }
   }
@@ -81,6 +87,7 @@ function getExpiryStatus(expireDate) {
     key: 'normal',
     days: diffDays,
     hint: `还剩 ${diffDays} 天`,
+    badgeText: `剩 ${diffDays} 天`,
     ...STATUS_META.normal,
   }
 }

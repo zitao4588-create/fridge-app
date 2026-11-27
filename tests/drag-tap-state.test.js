@@ -126,3 +126,18 @@ test('普通点击不受影响；模板绑定了 touchstart 以按手势生命�
   const guardBlock = js.slice(js.indexOf('handleFoodTouchStart()'), js.indexOf('handleFoodLongPress('))
   assert.doesNotMatch(guardBlock, /setTimeout/, '不能用固定延时复位点击抑制')
 })
+
+test('拖到餐盘消耗含 updatedAt 的食材时透传版本号做乐观锁校验', async () => {
+  const consumedCalls = []
+  const page = loadHomePage({
+    consumeItem: async (...args) => { consumedCalls.push(args); return { type: 'remove', undoToken: 'e2' } },
+    getItemsLoadResult: async () => ({ items: page.inventoryItems, source: 'cloud', permissionState: 'personal' }),
+  })
+  page.inventoryItems = [{ _id: 'milk', name: '牛奶', updatedAt: 1700000123 }]
+  touchStart(page)
+  longPress(page)
+  page.handleFoodTouchMove({ touches: at(150, 650) })
+  touchEnd(page, 150, 650)
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.deepEqual(consumedCalls, [['milk', 1700000123]])
+})

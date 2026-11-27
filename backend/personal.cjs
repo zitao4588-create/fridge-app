@@ -11,8 +11,25 @@ const REMINDER_TYPES = ['accepted', 'rejected', 'unsupported', 'failed']
 const fail = (error, message) => ({ ok: false, error, message })
 const ok = (data) => ({ ok: true, data })
 
+function getSubscribeTemplateId() {
+  const configured = String(process.env.EXPIRY_REMINDER_TEMPLATE_ID || '').trim()
+  return configured || SUBSCRIBE_TEMPLATE
+}
+
+function stripSensitiveLegacyFields(item) {
+  if (!item || typeof item !== 'object') return item
+  const safe = { ...item }
+  delete safe.parseRawText
+  delete safe.imageCaptureId
+  delete safe.rawText
+  delete safe.imageBase64
+  return safe
+}
+
 function safeItem(item) {
   const { parseRawText, imageCaptureId, _openid, ...client } = item
+  delete client.rawText
+  delete client.imageBase64
   return client
 }
 
@@ -45,13 +62,14 @@ function createPersonalHandler(store) {
   function applyReminder(openid, event) {
     if (event.action === 'createReminder') {
       const details = event.data ?? {}
+      const templateId = getSubscribeTemplateId()
       if (details.type !== 'subscriptionAuthorization' ||
-          details.templateId !== SUBSCRIBE_TEMPLATE || !REMINDER_TYPES.includes(details.status)) {
+          details.templateId !== templateId || !REMINDER_TYPES.includes(details.status)) {
         return fail('INVALID_REMINDER', '不支持的提醒记录')
       }
       const createdAt = Date.now()
       return ok(reminders.add({ data: {
-        _openid: openid, type: details.type, templateId: SUBSCRIBE_TEMPLATE,
+        _openid: openid, type: details.type, templateId,
         status: details.status, createdAt, updatedAt: createdAt,
         setting: String(details.setting || '').slice(0, 30),
         code: String(details.code || '').slice(0, 30),
@@ -68,6 +86,9 @@ function createPersonalHandler(store) {
 
   return function personal(openid, event) {
     const { action, id } = event
+    if (action === 'getReminderConfig') {
+      return ok({ templateId: getSubscribeTemplateId() })
+    }
     if (action === 'createReminder' || action === 'cancelReminder') {
       return applyReminder(openid, event)
     }
@@ -105,14 +126,29 @@ function createPersonalHandler(store) {
     }
     if (action === 'deleteItem') {
       if (!item) return fail('NOT_FOUND', '食材不存在')
+      if (
+        event.expectedUpdatedAt !== undefined &&
+        event.expectedUpdatedAt !== null &&
+        event.expectedUpdatedAt !== (item.updatedAt ?? null)
+      ) {
+        return fail('ITEM_CHANGED', '库存状态刚刚变化，已为你刷新最新内容')
+      }
       return ok(items.doc(id).remove())
     }
     if (action === 'clearItems') {
       for (const current of ownedItems(openid)) items.doc(current._id).remove()
+      undo.where({ openid }).remove()
       return ok({ cleared: true })
     }
     if (action === 'consumeItem') {
       if (!item) return fail('NOT_FOUND', '食材不存在')
+      if (
+        event.expectedUpdatedAt !== undefined &&
+        event.expectedUpdatedAt !== null &&
+        event.expectedUpdatedAt !== (item.updatedAt ?? null)
+      ) {
+        return fail('ITEM_CHANGED', '库存状态刚刚变化，已为你刷新最新内容')
+      }
       const type = getConsumptionType(item)
       const later = type === 'decrease'
         ? { quantity: normalizeQuantityState(item).quantity - 1,
@@ -120,20 +156,23 @@ function createPersonalHandler(store) {
       if (later) items.doc(id).update({ data: later })
       else items.doc(id).remove()
       const token = randomUUID()
+      const beforeSnapshot = stripSensitiveLegacyFields(item)
       undo.doc(token).set({ data: {
-        openid, itemId: id, before: item, later, deadline: now + 10_000,
+        openid, itemId: id, before: beforeSnapshot, later, deadline: now + 10_000,
       } })
       return ok({ type, item: safeItem(item), personalUndoToken: token })
     }
     if (action === 'undoConsume') {
       const record = undo.doc(event.token).get().data
       if (record?.openid !== openid || record.deadline < now) {
-        return fail('UNDO_EXPIRED', '撤销时间已过或库存已经变化')
+        return fail('UNDO_EXPIRED', '库存已清空或撤销时间已过，无法撤销')
       }
       const current = items.doc(record.itemId).get().data
-      const expected = record.later ? { ...record.before, ...record.later } : null
-      if (!isDeepStrictEqual(current, expected)) return fail('ITEM_CHANGED', '库存已经变化')
-      items.doc(record.itemId).set({ data: { ...record.before,
+      const sanitizedBefore = stripSensitiveLegacyFields(record.before)
+      const normalizedCurrent = current ? stripSensitiveLegacyFields(current) : null
+      const expected = record.later ? { ...sanitizedBefore, ...record.later } : null
+      if (!isDeepStrictEqual(normalizedCurrent, expected)) return fail('ITEM_CHANGED', '库存已经变化')
+      items.doc(record.itemId).set({ data: { ...sanitizedBefore,
         updatedAt: Math.max(now, (Number(current?.updatedAt) || 0) + 1) } })
       undo.doc(event.token).remove()
       return ok({ undone: true })

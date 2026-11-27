@@ -1,41 +1,131 @@
 .tabbar {
+  /* 组件独立样式域（挂载在 page 之外且 styleIsolation: isolated）：实色底托防透字重影 */
+  --tab-bg: #fffef8;
+  --tab-border: rgba(37, 55, 48, 0.08);
+  --tab-text: #56665d;
+  --tab-active: #087a49;
+  --tab-fs: 24rpx;
+  --tab-dur-press: 85ms;
+  --tab-dur-fast: 150ms;
+  --tab-dur-base: 200ms;
+  --tab-dur-in: 240ms;
+  --tab-dur-out: 180ms;
+  --tab-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --tab-ease-in: cubic-bezier(0.32, 0, 0.67, 0);
+  --tab-ease-spring: cubic-bezier(0.34, 1.28, 0.64, 1);
+
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  display: flex;
-  align-items: center;
-  background: #ffffff;
-  box-shadow: 0 -2rpx 16rpx rgba(124, 138, 112, 0.10);
+  background: var(--tab-bg);
+  border-top: 1rpx solid var(--tab-border);
+  box-shadow: 0 -4rpx 20rpx rgba(28, 42, 36, 0.06);
   padding-bottom: env(safe-area-inset-bottom);
   z-index: 100;
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    transform var(--tab-dur-in) var(--tab-ease-out),
+    opacity var(--tab-dur-fast) var(--tab-ease-out),
+    visibility 0s linear 0s;
 }
 
 .tabbar.hidden {
-  display: none;
+  transform: translate3d(0, 105%, 0);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform var(--tab-dur-out) var(--tab-ease-in),
+    opacity var(--tab-dur-out) var(--tab-ease-in),
+    visibility 0s linear var(--tab-dur-out);
+}
+
+.tabbar-inner {
+  display: flex;
+  align-items: center;
+  width: 100%;
 }
 
 .tab-item {
   flex: 1;
-  height: 112rpx;
+  height: 108rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8rpx;
+  gap: 6rpx;
+  transition:
+    transform var(--tab-dur-fast) var(--tab-ease-out),
+    opacity var(--tab-dur-fast) var(--tab-ease-out);
+}
+
+.tab-pressed {
+  transform: scale(0.93);
+  opacity: 0.84;
+  transition-duration: var(--tab-dur-press);
+}
+
+.tab-ic-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--tab-dur-base) var(--tab-ease-spring);
+}
+
+.tab-item.on .tab-ic-wrap {
+  transform: translate3d(0, -3rpx, 0) scale(1.06);
 }
 
 .tab-ic {
-  width: 54rpx;
-  height: 54rpx;
+  width: 50rpx;
+  height: 50rpx;
 }
 
 .tab-txt {
-  font-size: 24rpx;
-  color: #63746b; /* a11y：原 #9aa9a1 在白底仅 2.45:1，现 4.95:1 */
+  font-size: var(--tab-fs);
+  color: var(--tab-text);
+  transition: color var(--tab-dur-fast) var(--tab-ease-out);
 }
 
 .tab-item.on .tab-txt {
-  color: #087a49;
+  color: var(--tab-active);
   font-weight: 700;
+}
+
+@media (min-width: 600px) {
+  .tabbar {
+    --tab-fs: 12px;
+  }
+
+  .tabbar-inner {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .tab-item {
+    height: 58px;
+    gap: 4px;
+  }
+
+  .tab-ic {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabbar {
+    --tab-dur-press: 1ms;
+    --tab-dur-fast: 1ms;
+    --tab-dur-base: 1ms;
+    --tab-dur-in: 1ms;
+    --tab-dur-out: 1ms;
+  }
+
+  .tab-item.on .tab-ic-wrap {
+    transform: none;
+  }
 }

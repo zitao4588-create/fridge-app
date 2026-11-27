@@ -1,5 +1,4 @@
 {
   "navigationBarTitleText": "到期日历",
-  "enablePullDownRefresh": true,
-  "backgroundTextStyle": "dark"
+  "enablePullDownRefresh": true
 }
