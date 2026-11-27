@@ -1,29 +1,28 @@
 # 冰箱小雷达 · 项目活交接（`docs/handoff.md`）
 
 > 本文件承接短期版本进度、现网核实状态与待办；长期稳态硬边界统一维护在 [AGENTS.md](../AGENTS.md)。
-> 最后核实时间：**2026-11-27 01:25（北京时间 GMT+8）**
+> 最后核实时间：**2026-11-27 12:30（北京时间 GMT+8）**
 
 ---
 
 ## 1. 已核实线上、审核与工作树基线
 
-| 对象 | 实测状态（区分线上 `main` 与 `feat/v24-ocr` 工作树） | 证据来源 |
+| 对象 | 实测状态（区分线上 `main` 与 `feat/v24-ocr` 分支） | 证据来源 |
 | :--- | :--- | :--- |
 | **线上小程序版本** | **`2.3.1`** 已正式上线（发布时间 `2026-11-26 17:44:58`，对应 `main` 提交 `12905b6`），审核版本为空，开发版本留存 `2.3.1`（总包 450.1 KB） | WorkBuddy 微信公众平台只读回读 + `.release/2.3.1-开发版上传.log` |
-| **VPS 生产 API（`18124`）** | `lighthouse-lab`（`VM-0-3-ubuntu`，Node `v22.23.2`）：`fridge-v23-live.service` 运行中（`127.0.0.1:18124`，`/var/lib/fridge-v23-live/production.sqlite`）；Caddy `https://fridge.playgamelab.cn/fridge-api/v2/*` 指向 `18124`，`/health` 返回 `{"ok":true}`；生产代码位于 `/opt/fridge-v23-prod-612e2de/`（对应线上 `main` `2.3.1`，与本工作树严格隔离） | SSH 只读核验 + HTTPS 实测 + `sha256sum` |
-| **VPS 每日提醒定时器** | 已按用户确认创建 `/etc/fridge-v23-production-active` 并启用 `fridge-v23-daily.timer`（`enabled` / `active (waiting)`，下次触发 `2026-11-27 09:00:00 CST`）；启动前已以 `fridge-v23-live` 实测微信 `stable_token` 返回 `HTTP 200 / errcode 0`（默认提前 3 天汇总） | SSH 实操与 `systemctl` / `stable_token` 实测 |
-| **隔离审核服务（`18125`）** | `fridge-v23-review`（`127.0.0.1:18125`，Caddy `/fridge-review/v2/*`）当前运行**上一版**审核后端（已开 `OCR_ENABLED=true`，**尚未部署**当前工作树新增的 `backend/` 与共享 `utils/` 变更，故 Phase 2 模拟器实测 `getCapability` 返回 `INVALID_ACTION`）；同机另有 `fridge-migration-review`（`18123`）、`fridge-migration-preview`（`18122`），均与 `18124` 生产库隔离 | `systemctl` + Phase 2 模拟器请求日志 |
-| **静态品牌与隐私站** | 线上 `/var/www/fridge-radar-site` 上次同步于 `2026-11-24`（对应 `main`）；本地 `feat/v24-ocr` 工作树已更新 `site/privacy/index.html`（清理 `CloudBase` 并同步腾讯云临时识别不落盘边界），**尚未部署公网** | `sha256sum`（`2026-11-24`）+ 本地 `git diff` |
-| **Git 与工作树基线** | `main` 与 `feat/v24-ocr` 当前 `HEAD` 均指向 `12905b6`；本轮浅色 UI/动效收敛、安全加固与路线 B 包装 OCR 改动全部位于 **`feat/v24-ocr` 未提交工作树**，未污染 `main`；历史 CloudBase 与 V3 OCR 归档于 `feat/v3-ocr` 与 `v2.3.0-rc.1` | `git status` / `git branch -a` / `git tag` |
-| **工作树门禁快照** | 前序 Phase 2 硬验收实测 `npm test` 94/94、模拟器全链路 34/34 通过；本轮终修合并后须以最新一轮全量 `npm test && npm run verify:release && git diff --check` 输出（含最新包体字节与反向分支拦截实测）为准 | 本机单测 + 模拟器硬验收报告 |
+| **VPS 生产 API（`18124`）** | `lighthouse-lab`（`VM-0-3-ubuntu`，Node `v22.23.2`）：`fridge-v23-live.service` 运行中（`127.0.0.1:18124`，`/var/lib/fridge-v23-live/production.sqlite`）；Caddy `https://fridge.playgamelab.cn/fridge-api/v2/*` 指向 `18124`，`/health` 返回 `{"ok":true}`；生产代码位于 `/opt/fridge-v23-prod-612e2de/`（对应线上 `main` `2.3.1`，`OCR_ENABLED` 未开启，与 `feat/v24-ocr` 严格隔离） | SSH 只读核验 + HTTPS 实测 + `sha256sum` |
+| **VPS 每日提醒定时器** | `fridge-v23-daily.timer` 已于 **`2026-11-27 09:00:00 CST`** 完成首轮自动触发：`targets: 17`、`attempted: 7`、**成功发送 `6` 人 / `22` 项食材**（`skippedNoGrant: 10`、`sentUnrecorded: 0`、`recordWriteFailures: 0`、`failedConfig: 0`、`failedTransient: 0`）；另有 1 人命中 `NO_ACTIVE_GRANT`（`refused: 1`，用户拒收/无可用订阅余量）使进程以退出码 1 结束 | `journalctl -u fridge-v23-daily.service`（`2026-11-27 09:00:05`） |
+| **隔离审核服务（`18125`）** | `fridge-v23-review`（`127.0.0.1:18125`，Caddy `/fridge-review/v2/*`）已于 `2026-11-27 12:29` **全量同步 `feat/v24-ocr`（`53bf537`）全部 18 文件（13 `backend/` + 5 `utils/`）且本地与远端 SHA-256 18/18 一致**；`/etc/fridge-v23-review.env`（`0600 root:root`）已配 `OCR_INSTANCE_ROLE=review`、`OCR_MONTHLY_LIMIT=150`、`OCR_DAILY_USER_LIMIT=15`、`EXPIRY_REMINDER_TEMPLATE_ID`；真实双库 `verifyDualInstanceOcrConfig` 通过（`mode: single, combinedMonthlyLimit: 150`）；HTTPS 实测 `/health` 返回 `{"ok":true}`、`/ocr getCapability` 返回 `enabled: true, configured: true, dailyRemaining: 15`（0 扣额度，`ocrQuota` 0 行）、`/personal getReminderConfig` 返回真实模板 ID | SSH 18/18 `sha256sum` + `verifyDualInstanceOcrConfig` + HTTPS 实测 |
+| **静态品牌与隐私站** | 线上 `/var/www/fridge-radar-site` 上次同步于 `2026-11-24`（对应 `main`）；本地 `feat/v24-ocr` 已更新 `site/privacy/index.html`（清理 `CloudBase` 并同步腾讯云临时识别不落盘边界），**尚未部署公网** | `sha256sum`（`2026-11-24`）+ 本地 `git diff` |
+| **Git 与预览包基线** | `main` 保持 `12905b6` 未触碰；`feat/v24-ocr` 已本地提交 `53bf537`（未推远端）；微信开发者工具已生成新预览码 `.release/2.4.0-ocr-53bf537-20261127-1230-真机预览.jpg`，实测总包 **`638.8 KB`**（主包 `555.6 KB` + `/pkg-add/` `83.2 KB`，远低于 2 MB 上限）；历史 CloudBase 与 V3 OCR 归档于 `feat/v3-ocr` 与 `v2.3.0-rc.1` | `git log` + `cli preview`（`islogin: true`） |
+| **离线与对抗复核快照** | `npm test` **133/133 通过**、`npm run verify:release` 通过（静态前端 `823,909` B，9 路由 / 29 JS，含 6 项运行时隐私拦截门禁）、`git diff --check` 0 报错、`main`/`unknown` + `ALLOW_PACKAGING_OCR=1` 反向拦截均退出 `1`；GPT-6.2-sol（xhigh）第 9 轮复核确认全部 P0 闭环，R9 后 2 处 P1 微修已补齐单测 | 本机单测 + 模拟器硬验 + GPT-6.2-sol R9 |
 
 ---
 
 ## 2. 当前待办与显性阻断项
 
-1. **首轮 09:00 定时提醒实收与连续 7 天观察**
-   - `fridge-v23-daily.timer` 已排期于 **`2026-11-27 09:00:00 CST`** 首次自动执行（库内当前 86 名用户有可用订阅余量，旧 CloudBase 自 `2026-08-12` 后无成功发送记录，不存在双发冲突）。
-   - **后续动作**：09:00 后查看 `journalctl -u fridge-v23-daily.service` 中的 `expiry_reminder_summary` 统计并核对真机服务通知实收，随后观察连续 7 天业务送达率。
+1. **每日 09:00 定时提醒真机实收与连续 7 天观察**
+   - 首轮自动触发已于 **`2026-11-27 09:00:00 CST`** 跑通（6 人 / 22 项成功发送，0 漏记、0 配置错）；因 1 名用户 `NO_ACTIVE_GRANT` 触发进程非 0 退出码，后续可评估是否将纯用户级 `NO_ACTIVE_GRANT` 降为告警而非失败退出码，并持续核对手机端服务通知实收与连续 7 天送达率。
 2. **`2.3.1` 正式版真机回归待补齐**
    - 线上接口与旧库 2,701 条食材数据迁移一致性已在切量时核对，但手机正式版的完整手操回归（个人库存、家庭共享读写、确认新写入落 VPS、到期提醒实收）仍待验证。
 3. **旧 CloudBase 环境到期收口**
