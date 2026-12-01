@@ -116,4 +116,18 @@ test('WeChat accepted but both local receipt writes fail, a second job does not 
   await sendReminders(args)
   assert.equal(transmitted, 1)
   assert.equal(collection('reminders').where({ status: 'sending' }).get().data.length, 1)
+
+  const runner = require('./reminders/runner')
+  assert.equal(runner.resolveSendMode(), 'server')
+  const lockDb = openStore(':memory:')
+  t.after(() => lockDb.close())
+  lockDb.collection('items').doc('i').set({ data: { _openid: 'u', name: '奶', expireDate: '2026-11-23' } })
+  lockDb.collection('reminders').doc('a').set({ data: { _openid: 'u', type: 'subscriptionAuthorization', status: 'accepted', createdAt: 1 } })
+  lockDb.runRequest = async () => { throw new Error('database is locked') }
+  const lockStats = await runner.runReminders({
+    db: lockDb, today: '2026-11-23', env: { WX_APPSECRET: 'synthetic', EXPIRY_REMINDER_TEMPLATE_ID: 'test' },
+    requestJson: async () => ({ access_token: 'synthetic', errcode: 0 }), logger: { log() {}, warn() {}, error() {} },
+  })
+  assert.equal(lockStats.ok, false)
+  assert.equal(lockStats.failed, 1)
 })

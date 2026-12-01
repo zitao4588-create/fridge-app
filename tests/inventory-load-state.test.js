@@ -116,6 +116,10 @@ const calendarPage = fs.readFileSync(
   path.join(root, 'pages/calendar/calendar.js'),
   'utf8',
 )
+const baseController = fs.readFileSync(
+  path.join(root, 'utils/inventoryPageBase.js'),
+  'utf8',
+)
 const indexTemplate = fs.readFileSync(
   path.join(root, 'pages/index/index.wxml'),
   'utf8',
@@ -125,8 +129,11 @@ const calendarTemplate = fs.readFileSync(
   'utf8',
 )
 
-assert.match(indexPage, /getItemsWithFamilyAccessCheckResult\(options\)/)
-assert.match(calendarPage, /getItemsWithFamilyAccessCheckResult\(options\)/)
+assert.match(indexPage, /createInventoryPageMethods\(/)
+assert.match(calendarPage, /createInventoryPageMethods\(/)
+assert.match(indexPage, /Page\(\{[\s\S]*?\.\.\.sharedMethods\b/)
+assert.match(calendarPage, /Page\(\{[\s\S]*?\.\.\.sharedMethods\b/)
+assert.match(baseController, /getItemsWithFamilyAccessCheckResult\(options\)/)
 assert.match(indexPage, /handleInventoryRetry\(\)/)
 assert.match(calendarPage, /handleInventoryRetry\(\)/)
 assert.match(indexTemplate, /wx:if="{{inventoryHasSnapshot}}"/)

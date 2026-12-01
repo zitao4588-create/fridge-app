@@ -2,41 +2,19 @@
 
 page {
   min-height: 100vh;
-  background: linear-gradient(
-    180deg,
-    var(--surface-page-top) 0%,
-    var(--surface-page-mid) 58%,
-    var(--surface-page-bot) 100%
-  );
+  background: linear-gradient(180deg, var(--surface-page-top) 0%, var(--surface-page-mid) 58%, var(--surface-page-bot) 100%);
   color: var(--text-main);
   font-size: var(--fs-body);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
-view,
-text,
-button,
-input,
-textarea,
-picker {
-  box-sizing: border-box;
-}
+view, text, button, input, textarea, picker { box-sizing: border-box; }
+button { border-radius: 0; }
+button::after { border: 0; }
+.page { min-height: 100vh; width: 100%; }
+.tabular { font-variant-numeric: tabular-nums; }
 
-button {
-  border-radius: 0;
-}
-
-button::after {
-  border: 0;
-}
-
-.page {
-  min-height: 100vh;
-  width: 100%;
-}
-
-/* 宽屏自适应：居中画布，避免大屏横向拉伸失真 */
 @media (min-width: 600px) {
   .page {
     max-width: 680px;
@@ -46,514 +24,163 @@ button::after {
   }
 }
 
-/* 等宽数字：防止库存/倒计时/评分数字变化时横向抖动 */
-.tabular {
-  font-variant-numeric: tabular-nums;
+/* 统一触控反馈语言：快按压 (85ms) + 柔顺回弹 (150ms) */
+.tap-pill, .tap-card, .tap-row, .inventory-state-action, .row-btn, .sheet-close {
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
-
-/* =========================================================
-   统一触控反馈语言：快按压 (85ms) + 柔顺回弹 (150ms)
-   ========================================================= */
-.tap-pill,
-.tap-card,
-.tap-row,
-.inventory-state-action,
-.row-btn,
-.sheet-close {
-  transition:
-    transform var(--dur-fast) var(--ease-out),
-    opacity var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out);
+.is-pressed, .tap-pill:active, .inventory-state-action:active, .row-btn:active, .sheet-close:active {
+  transform: scale(0.96); opacity: 0.88; transition-duration: var(--dur-press);
 }
+.is-pressed-soft, .tap-card:active { transform: scale(0.985); opacity: 0.94; transition-duration: var(--dur-press); }
+.is-pressed-row, .tap-row:active { background-color: var(--surface-subtle); transform: scale(0.992); transition-duration: var(--dur-press); }
 
-.is-pressed,
-.tap-pill:active,
-.inventory-state-action:active,
-.row-btn:active,
-.sheet-close:active {
-  transform: scale(0.96);
-  opacity: 0.88;
-  transition-duration: var(--dur-press);
-}
-
-.is-pressed-soft,
-.tap-card:active {
-  transform: scale(0.985);
-  opacity: 0.94;
-  transition-duration: var(--dur-press);
-}
-
-.is-pressed-row,
-.tap-row:active {
-  background-color: var(--surface-subtle);
-  transform: scale(0.992);
-  transition-duration: var(--dur-press);
-}
-
-/* =========================================================
-   通用折叠过渡容器：用 grid-template-rows 实现丝滑展开与收起
-   ========================================================= */
+/* 通用折叠过渡容器 */
 .collapse-grid {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition:
-    grid-template-rows var(--dur-base) var(--ease-out),
-    opacity var(--dur-fast) var(--ease-out),
-    visibility 0s linear var(--dur-base);
+  transition: grid-template-rows var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out), visibility 0s linear var(--dur-base);
 }
-
 .collapse-grid.is-open {
   grid-template-rows: 1fr;
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition:
-    grid-template-rows var(--dur-base) var(--ease-out),
-    opacity var(--dur-fast) var(--ease-out),
-    visibility 0s linear 0s;
+  transition: grid-template-rows var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out), visibility 0s linear 0s;
 }
+.collapse-inner { min-height: 0; overflow: hidden; }
 
-.collapse-inner {
-  min-height: 0;
-  overflow: hidden;
+/* 通用页面内容揭幕、静默刷新胶囊与骨架占位 */
+.fade-stage { animation: stageReveal var(--dur-base) var(--ease-out) both; }
+@keyframes stageReveal { from { opacity: 0; transform: translate3d(0, 10rpx, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+.skeleton-wrap { display: flex; flex-direction: column; gap: 18rpx; padding-top: 4rpx; }
+.skeleton-block { border-radius: var(--r-lg); background: var(--skeleton-base); animation: skeletonPulse 1.2s var(--ease-out) infinite; }
+@keyframes skeletonPulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+.refresh-hint {
+  position: fixed; top: 12rpx; left: 50%; transform: translate3d(-50%, 0, 0); z-index: 90; pointer-events: none;
+  display: inline-flex; align-items: center; gap: 8rpx; padding: 6rpx 18rpx; border-radius: var(--r-pill);
+  background: var(--surface-card); border: 1rpx solid var(--border-hairline); box-shadow: var(--shadow-1);
 }
+.refresh-hint-dot { width: 10rpx; height: 10rpx; border-radius: 50%; background: var(--brand-mint); }
+.refresh-hint-text { font-size: var(--fs-sm); font-weight: 600; color: var(--text-sub); }
 
-/* =========================================================
-   通用页面内容揭幕与骨架占位 (告别加载后整屏硬跳)
-   ========================================================= */
-.fade-stage {
-  animation: stageReveal var(--dur-base) var(--ease-out) both;
-}
-
-@keyframes stageReveal {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 10rpx, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.skeleton-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 18rpx;
-  padding-top: 4rpx;
-}
-
-.skeleton-block {
-  border-radius: var(--r-lg);
-  background: var(--skeleton-base);
-  animation: skeletonPulse 1.2s var(--ease-out) infinite;
-}
-
-@keyframes skeletonPulse {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fade-stage,
-  .skeleton-block,
-  .inventory-state-card {
-    animation: none;
-  }
-}
-
-/* =========================================================
-   共享：库存读取与权限状态提示卡
-   ========================================================= */
+/* 共享：库存读取与权限状态提示卡 */
 .inventory-state-card {
-  display: flex;
-  align-items: center;
-  gap: 18rpx;
-  margin-bottom: 18rpx;
-  padding: 20rpx 24rpx;
-  border-radius: var(--r-md);
-  background: var(--brand-mint-soft);
-  border: 2rpx solid var(--border-accent);
+  display: flex; align-items: center; gap: 18rpx; margin-bottom: 18rpx; padding: 20rpx 24rpx;
+  border-radius: var(--r-md); background: var(--brand-mint-soft); border: 2rpx solid var(--border-accent);
   animation: stageReveal var(--dur-fast) var(--ease-out) both;
 }
-
-.inventory-state-card.warning,
-.inventory-state-card.empty {
-  background: var(--honey-bg);
-  border-color: rgba(154, 90, 14, 0.22);
-}
-
-.inventory-state-card.error {
-  background: var(--coral-bg);
-  border-color: rgba(179, 57, 47, 0.24);
-}
-
-.inventory-state-copy {
-  min-width: 0;
-  flex: 1;
-}
-
-.inventory-state-title,
-.inventory-state-detail {
-  display: block;
-}
-
-.inventory-state-title {
-  font-size: var(--fs-body);
-  font-weight: 700;
-  color: var(--text-main);
-}
-
-.inventory-state-detail {
-  margin-top: 6rpx;
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-  color: var(--text-sub);
-}
-
+.inventory-state-card.warning, .inventory-state-card.empty { background: var(--honey-bg); border-color: rgba(154, 90, 14, 0.22); }
+.inventory-state-card.error { background: var(--coral-bg); border-color: rgba(179, 57, 47, 0.24); }
+.inventory-state-copy { min-width: 0; flex: 1; }
+.inventory-state-title, .inventory-state-detail { display: block; }
+.inventory-state-title { font-size: var(--fs-body); font-weight: 700; color: var(--text-main); }
+.inventory-state-detail { margin-top: 6rpx; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-sub); }
 .inventory-state-action {
-  flex-shrink: 0;
-  min-height: 60rpx;
-  padding: 0 22rpx;
-  border-radius: var(--r-pill);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: var(--btn-primary-text);
-  background: var(--btn-primary-bg);
+  flex-shrink: 0; min-height: 60rpx; padding: 0 22rpx; border-radius: var(--r-pill);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: var(--fs-sm); font-weight: 700; color: var(--btn-primary-text); background: var(--btn-primary-bg);
 }
 
-/* =========================================================
-   共享：食品列表行与状态胶囊
-   ========================================================= */
+/* 共享：食品列表行与状态胶囊 */
 .list-row {
-  display: flex;
-  align-items: center;
-  gap: 14rpx;
-  padding: 18rpx 20rpx;
-  margin-bottom: 12rpx;
-  border-radius: var(--r-md);
-  background: var(--grad-card);
-  border: 1rpx solid var(--border-hairline);
-  box-shadow: var(--shadow-1);
+  display: flex; align-items: center; gap: 14rpx; padding: 18rpx 20rpx; margin-bottom: 12rpx;
+  border-radius: var(--r-md); background: var(--grad-card); border: 1rpx solid var(--border-hairline); box-shadow: var(--shadow-1);
 }
-
-.list-main {
-  flex: 1;
-  min-width: 0;
-}
-
+.list-main { flex: 1; min-width: 0; }
 .list-name {
-  display: block;
-  font-size: var(--fs-body);
-  font-weight: 700;
-  color: var(--text-main);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: block; font-size: var(--fs-body); font-weight: 700; color: var(--text-main);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-
-.list-meta {
-  display: block;
-  margin-top: 6rpx;
-  font-size: var(--fs-sm);
-  color: var(--text-sub);
-  font-variant-numeric: tabular-nums;
-}
-
+.list-meta { display: block; margin-top: 6rpx; font-size: var(--fs-sm); color: var(--text-sub); font-variant-numeric: tabular-nums; }
 .tag-inline {
-  flex-shrink: 0;
-  padding: 4rpx 14rpx;
-  border-radius: var(--r-pill);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  flex-shrink: 0; padding: 4rpx 14rpx; border-radius: var(--r-pill);
+  font-size: var(--fs-sm); font-weight: 700; font-variant-numeric: tabular-nums;
 }
-
-.tag-inline.normal {
-  color: var(--brand-mint-deep);
-  background: var(--brand-mint-soft);
-}
-
-.tag-inline.expiring {
-  color: var(--honey-deep);
-  background: var(--honey-bg);
-}
-
-.tag-inline.overdue {
-  color: var(--coral-deep);
-  background: var(--coral-bg);
-}
-
-.row-actions {
-  display: flex;
-  gap: 12rpx;
-  flex-shrink: 0;
-}
-
+.tag-inline.normal { color: var(--brand-mint-deep); background: var(--brand-mint-soft); }
+.tag-inline.expiring { color: var(--honey-deep); background: var(--honey-bg); }
+.tag-inline.overdue { color: var(--coral-deep); background: var(--coral-bg); }
+.row-actions { display: flex; gap: 12rpx; flex-shrink: 0; }
 .row-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 64rpx;
-  padding: 0 22rpx;
-  border-radius: var(--r-pill);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: var(--neutral-ink);
-  background: var(--neutral-soft);
+  display: inline-flex; align-items: center; justify-content: center; min-height: 64rpx; padding: 0 22rpx;
+  border-radius: var(--r-pill); font-size: var(--fs-sm); font-weight: 700; color: var(--neutral-ink); background: var(--neutral-soft);
 }
+.row-btn.primary { color: var(--btn-primary-text); background: var(--btn-primary-bg); }
+.row-btn.danger { color: var(--coral-deep); background: var(--coral-bg); }
+.row-btn.subtle-danger { color: var(--coral-deep); background: var(--surface-card); border: 1rpx solid rgba(179, 57, 47, 0.24); }
+.row-btn.disabled { opacity: 0.56; pointer-events: none; }
+.list-qty { font-weight: 700; color: var(--brand-mint-deep); }
 
-.row-btn.primary {
-  color: var(--btn-primary-text);
-  background: var(--btn-primary-bg);
-}
-
-.row-btn.danger {
-  color: var(--coral-deep);
-  background: var(--coral-bg);
-}
-
-.row-btn.subtle-danger {
-  color: var(--coral-deep);
-  background: var(--surface-card);
-  border: 1rpx solid rgba(179, 57, 47, 0.24);
-}
-
-.row-btn.disabled {
-  opacity: 0.56;
-  pointer-events: none;
-}
-
-.list-qty {
-  font-weight: 700;
-  color: var(--brand-mint-deep);
-}
-
-/* =========================================================
-   共享：通用底部抽屉面板（常驻轻节点 · 有来有去 · 随时可打断）
-   ========================================================= */
+/* 共享：通用底部抽屉面板 */
 .mask {
-  position: fixed;
-  inset: 0;
-  background: var(--mask-bg);
-  z-index: 120;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    opacity var(--dur-sheet-out) var(--ease-in),
-    visibility 0s linear var(--dur-sheet-out);
+  position: fixed; inset: 0; background: var(--mask-bg); z-index: 120;
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity var(--dur-sheet-out) var(--ease-in), visibility 0s linear var(--dur-sheet-out);
 }
-
 .mask.is-open {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transition:
-    opacity var(--dur-sheet-in) var(--ease-out),
-    visibility 0s linear 0s;
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transition: opacity var(--dur-sheet-in) var(--ease-out), visibility 0s linear 0s;
 }
-
 .sheet {
-  position: relative;
-  width: 100%;
-  max-height: 80vh;
+  position: relative; width: 100%; max-height: 80vh;
   padding: 34rpx 28rpx calc(44rpx + env(safe-area-inset-bottom));
-  border-radius: var(--r-xl) var(--r-xl) 0 0;
-  background: var(--surface-sheet);
-  box-shadow: var(--shadow-2);
-  border-top: 1rpx solid var(--border-hairline);
-  transform: translate3d(0, 104%, 0);
-  will-change: transform;
+  border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--surface-sheet);
+  box-shadow: var(--shadow-2); border-top: 1rpx solid var(--border-hairline);
+  transform: translate3d(0, 104%, 0); will-change: transform;
   transition: transform var(--dur-sheet-out) var(--ease-in);
 }
-
-.mask.is-open .sheet {
-  transform: translate3d(0, 0, 0);
-  transition: transform var(--dur-sheet-in) var(--ease-out);
-}
-
-@media (min-width: 600px) {
-  .sheet {
-    max-width: 540px;
-    padding: 22px 24px calc(28px + env(safe-area-inset-bottom));
-  }
-}
-
+.mask.is-open .sheet { transform: translate3d(0, 0, 0); transition: transform var(--dur-sheet-in) var(--ease-out); }
 .sheet::before {
-  content: '';
-  position: absolute;
-  top: 14rpx;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 64rpx;
-  height: 8rpx;
-  border-radius: var(--r-pill);
-  background: var(--sheet-handle);
+  content: ''; position: absolute; top: 14rpx; left: 50%; transform: translateX(-50%);
+  width: 64rpx; height: 8rpx; border-radius: var(--r-pill); background: var(--sheet-handle);
 }
-
-.sheet-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16rpx;
-  margin: 12rpx 0 20rpx;
-}
-
-.sheet-title {
-  display: block;
-  font-size: var(--fs-title);
-  font-weight: 800;
-  color: var(--text-main);
-}
-
-.sheet-sub {
-  display: block;
-  margin-top: 6rpx;
-  font-size: var(--fs-sm);
-  color: var(--text-sub);
-  font-variant-numeric: tabular-nums;
-}
-
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16rpx; margin: 12rpx 0 20rpx; }
+.sheet-title { display: block; font-size: var(--fs-title); font-weight: 800; color: var(--text-main); }
+.sheet-sub { display: block; margin-top: 6rpx; font-size: var(--fs-sm); color: var(--text-sub); font-variant-numeric: tabular-nums; }
 .sheet-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  min-height: 60rpx;
-  padding: 0 24rpx;
-  border-radius: var(--r-pill);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--text-sub);
-  background: var(--surface-elevated);
-  border: 1rpx solid var(--border-hairline);
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-height: 60rpx; padding: 0 24rpx;
+  border-radius: var(--r-pill); font-size: var(--fs-sm); font-weight: 600;
+  color: var(--text-sub); background: var(--surface-elevated); border: 1rpx solid var(--border-hairline);
 }
+.sheet-body { max-height: 62vh; }
 
-.sheet-body {
-  max-height: 62vh;
-}
-
-/* =========================================================
-   共享：底部操作提示条（首页 / 日历共用，带 5 秒撤销细丝倒计时）
-   ========================================================= */
+/* 共享：底部操作提示条（带 5 秒撤销细丝倒计时） */
 .notice {
-  position: fixed;
-  left: 28rpx;
-  right: 28rpx;
-  bottom: calc(136rpx + env(safe-area-inset-bottom));
-  width: fit-content;
-  max-width: calc(100vw - 56rpx);
-  margin: 0 auto;
-  transform: translate3d(0, 26rpx, 0) scale(0.95);
-  padding: 20rpx 32rpx;
-  border-radius: var(--r-pill);
-  font-size: var(--fs-body);
-  color: var(--notice-text);
-  background: var(--notice-bg);
-  box-shadow: var(--shadow-2);
-  z-index: 135;
-  display: flex;
-  align-items: center;
-  gap: 22rpx;
-  overflow: hidden;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    transform var(--dur-sheet-out) var(--ease-in),
-    opacity var(--dur-sheet-out) var(--ease-in),
-    visibility 0s linear var(--dur-sheet-out);
+  position: fixed; left: 28rpx; right: 28rpx; bottom: calc(136rpx + env(safe-area-inset-bottom));
+  width: fit-content; max-width: calc(100vw - 56rpx); margin: 0 auto;
+  transform: translate3d(0, 26rpx, 0) scale(0.95); padding: 20rpx 32rpx; border-radius: var(--r-pill);
+  font-size: var(--fs-body); color: var(--notice-text); background: var(--notice-bg); box-shadow: var(--shadow-2);
+  z-index: 135; display: flex; align-items: center; gap: 22rpx; overflow: hidden;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: transform var(--dur-sheet-out) var(--ease-in), opacity var(--dur-sheet-out) var(--ease-in), visibility 0s linear var(--dur-sheet-out);
 }
-
 .notice.is-visible {
-  transform: translate3d(0, 0, 0) scale(1);
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transition:
-    transform var(--dur-base) var(--ease-out),
-    opacity var(--dur-fast) var(--ease-out),
-    visibility 0s linear 0s;
+  transform: translate3d(0, 0, 0) scale(1); opacity: 1; visibility: visible; pointer-events: auto;
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out), visibility 0s linear 0s;
 }
+.notice-text { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.notice-undo { position: relative; flex-shrink: 0; padding: 4rpx 0 4rpx 22rpx; font-weight: 800; color: var(--notice-undo); }
+.notice-undo::before { content: ''; position: absolute; left: 0; top: 6rpx; bottom: 6rpx; width: 2rpx; background: rgba(255, 255, 255, 0.24); }
+.notice-progress {
+  position: absolute; left: 24rpx; right: 24rpx; bottom: 0; height: 4rpx;
+  border-radius: var(--r-pill); background: var(--notice-undo); transform-origin: 0 50%;
+}
+.notice-progress.tick-a { animation: undoShrinkA 5s linear forwards; }
+.notice-progress.tick-b { animation: undoShrinkB 5s linear forwards; }
+@keyframes undoShrinkA { from { transform: scaleX(1); opacity: 0.9; } to { transform: scaleX(0); opacity: 0.4; } }
+@keyframes undoShrinkB { from { transform: scaleX(1); opacity: 0.9; } to { transform: scaleX(0); opacity: 0.4; } }
 
 @media (min-width: 600px) {
-  .notice {
-    max-width: 480px;
-    bottom: calc(82px + env(safe-area-inset-bottom));
-  }
-}
-
-.notice-text {
-  min-width: 0;
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.notice-undo {
-  position: relative;
-  flex-shrink: 0;
-  padding: 4rpx 0 4rpx 22rpx;
-  font-weight: 800;
-  color: var(--notice-undo);
-}
-
-.notice-undo::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 6rpx;
-  bottom: 6rpx;
-  width: 2rpx;
-  background: rgba(255, 255, 255, 0.24);
-}
-
-.notice-progress {
-  position: absolute;
-  left: 24rpx;
-  right: 24rpx;
-  bottom: 0;
-  height: 4rpx;
-  border-radius: var(--r-pill);
-  background: var(--notice-undo);
-  transform-origin: 0 50%;
-}
-
-.notice-progress.tick-a {
-  animation: undoShrinkA 5s linear forwards;
-}
-
-.notice-progress.tick-b {
-  animation: undoShrinkB 5s linear forwards;
-}
-
-@keyframes undoShrinkA {
-  from { transform: scaleX(1); opacity: 0.9; }
-  to { transform: scaleX(0); opacity: 0.4; }
-}
-
-@keyframes undoShrinkB {
-  from { transform: scaleX(1); opacity: 0.9; }
-  to { transform: scaleX(0); opacity: 0.4; }
+  .sheet { max-width: 540px; padding: 22px 24px calc(28px + env(safe-area-inset-bottom)); }
+  .notice { max-width: 480px; bottom: calc(82px + env(safe-area-inset-bottom)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .notice-progress.tick-a,
-  .notice-progress.tick-b {
-    animation: none;
-    transform: scaleX(1);
-  }
+  .fade-stage, .skeleton-block, .inventory-state-card { animation: none; }
+  .notice-progress.tick-a, .notice-progress.tick-b { animation: none; transform: scaleX(1); }
 }

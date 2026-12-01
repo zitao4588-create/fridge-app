@@ -1,73 +1,16 @@
-.privacy-page {
-  padding: 24rpx 28rpx calc(56rpx + env(safe-area-inset-bottom));
+.privacy-page { padding: 24rpx 28rpx calc(56rpx + env(safe-area-inset-bottom)); }
+.privacy-hero, .privacy-card {
+  border-radius: var(--r-xl); background: var(--grad-card);
+  border: 1rpx solid var(--border-hairline); box-shadow: var(--shadow-1), var(--hi-inset);
 }
-
-.privacy-hero,
-.privacy-card {
-  border-radius: var(--r-xl);
-  background: var(--grad-card);
-  border: 1rpx solid var(--border-hairline);
-  box-shadow: var(--shadow-1), var(--hi-inset);
-}
-
-.privacy-hero {
-  padding: 32rpx 28rpx;
-  background: var(--grad-hero);
-}
-
-.privacy-title {
-  display: block;
-  font-size: var(--fs-h1);
-  font-weight: 800;
-  color: var(--text-main);
-}
-
-.card-title {
-  display: block;
-  font-size: var(--fs-title);
-  font-weight: 800;
-  color: var(--text-main);
-}
-
-.privacy-desc,
-.card-text {
-  display: block;
-  margin-top: 12rpx;
-  font-size: var(--fs-body);
-  line-height: 1.68;
-  color: var(--text-sub);
-}
-
-.privacy-card {
-  margin-top: 20rpx;
-  padding: 26rpx 24rpx;
-}
-
-.privacy-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 14rpx;
-  margin-top: 22rpx;
-}
-
+.privacy-hero { padding: 32rpx 28rpx; background: var(--grad-hero); }
+.privacy-title { display: block; font-size: var(--fs-h1); font-weight: 800; color: var(--text-main); }
+.card-title { display: block; font-size: var(--fs-title); font-weight: 800; color: var(--text-main); }
+.privacy-desc, .card-text { display: block; margin-top: 12rpx; font-size: var(--fs-body); line-height: 1.68; color: var(--text-sub); }
+.privacy-card { margin-top: 20rpx; padding: 26rpx 24rpx; }
+.privacy-actions { display: flex; flex-direction: column; gap: 14rpx; margin-top: 22rpx; }
 .privacy-btn {
-  min-height: 78rpx;
-  border-radius: var(--r-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-size: var(--fs-body);
-  font-weight: 700;
-  color: var(--brand-mint-deep);
-  background: var(--brand-mint-soft);
-  border: 1rpx solid var(--border-accent);
+  min-height: 78rpx; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; text-align: center;
+  font-size: var(--fs-body); font-weight: 700; color: var(--brand-mint-deep); background: var(--brand-mint-soft); border: 1rpx solid var(--border-accent);
 }
-
-.privacy-btn.primary {
-  font-weight: 800;
-  color: var(--btn-primary-text);
-  background: var(--btn-primary-bg);
-  border-color: transparent;
-  box-shadow: var(--shadow-mint);
-}
+.privacy-btn.primary { font-weight: 800; color: var(--btn-primary-text); background: var(--btn-primary-bg); border-color: transparent; box-shadow: var(--shadow-mint); }

@@ -180,4 +180,8 @@ test('family consumeItem/deleteItem enforce optional expectedUpdatedAt and clear
   assert.equal(wrongClear.ok, false)
   assert.equal(wrongClear.error, 'INVENTORY_SCOPE_CHANGED')
   assert.equal((await success('owner', 'listItems')).length, 1)
+
+  const staleNullConsume = await call('owner', 'consumeItem', { itemId: 'legacy-family-item', expectedUpdatedAt: null })
+  assert.equal(staleNullConsume.ok, false)
+  assert.equal(staleNullConsume.error, 'ITEM_CHANGED')
 })
